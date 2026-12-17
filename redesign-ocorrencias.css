@@ -50,7 +50,9 @@ body{background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,sy
 .nav button[data-view="acoes"],.nav button[data-view="conquistas"],
 [data-go="acoes"],[data-go="conquistas"]{display:none!important}
 /* O quiz deixa de competir com o fluxo de registro e acompanhamento. */
-#quiz-progress,#quiz-question,#quiz-options,#quiz-feedback,#quiz-next{display:none!important}
+#quiz-progress,#quiz-question,#quiz-options,#quiz-feedback,#quiz-next,.sustainability-quiz{display:none!important}
+/* Upload de imagem permanece oculto até o armazenamento seguro de fotos estar configurado. */
+#view-registrar .field:has(#photo){display:none!important}
 #view-guia .quiz-options{display:none!important}
 @media(max-width:900px){
  .app{display:block}
