@@ -575,7 +575,7 @@ const ECO_POINTS_KEY='ecocidade-points-v1';
 
 const STORE='ecocidade-reports-v2', PROFILE='ecocidade-profile-v1', INTEREST='ecocidade-interest-v1';
 let reports=load(STORE,[]), profile=load(PROFILE,{name:'',city:''}), interests=load(INTEREST,[]), maps={}, userPosition=null;
-function normalizeMunicipality(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLocaleLowerCase('pt-BR')}
+function normalizeMunicipality(value){return String(value||'').replace(/\s*-\s*[A-Z]{2}$/i,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLocaleLowerCase('pt-BR')}
 function getCitizenReports(){const city=normalizeMunicipality(profile.city);return city?reports.filter(r=>normalizeMunicipality(r.municipio||r.municipioNome)===city):[]}
 function showMunicipalityOnboarding(){const modal=document.getElementById('municipality-onboarding');if(!modal||normalizeMunicipality(profile.city))return;modal.hidden=false;document.getElementById('municipality-onboarding-city')?.focus()}
 function saveMunicipality(value){const city=String(value||'').trim();if(!city)return false;profile={...profile,city};localStorage.setItem(PROFILE,JSON.stringify(profile));const field=document.getElementById('profile-city');if(field)field.value=city;const modal=document.getElementById('municipality-onboarding');if(modal)modal.hidden=true;render();return true}
