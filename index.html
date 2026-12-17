@@ -296,8 +296,6 @@
     <button data-view="registrar"><span class="ico">⊕</span>Registrar ocorrência</button>
     <button data-view="ocorrencias"><span class="ico">▤</span>Ocorrências</button>
     <button data-view="guia"><span class="ico">♧</span>Guia sustentável</button>
-    <button data-view="acoes"><span class="ico">♧</span>Ações comunitárias</button>
-    <button data-view="conquistas"><span class="ico">★</span>Pontos e conquistas</button>
     <button data-view="perfil"><span class="ico">◉</span>Meu perfil</button>
     <button data-view="admin" id="admin-nav"><span class="ico">⚙</span>Painel administrativo</button>
   </nav></div>
@@ -309,7 +307,7 @@
 
 <section class="view active" id="view-inicio">
   <div id="public-content-inicio" aria-live="polite"></div>
-  <div class="hero"><div class="hero-copy"><div class="eyebrow">🌎 Nosso futuro começa agora</div><h1>Juntos por uma cidade mais verde e sustentável!</h1><p>Registre problemas ambientais, acompanhe os relatos da comunidade e participe de ações que fazem a diferença.</p><button class="primary" data-go="registrar">＋ Registrar ocorrência <span>→</span></button></div></div>
+  <div class="hero"><div class="hero-copy"><div class="eyebrow">🌎 Nosso futuro começa agora</div><h1>Juntos por uma cidade mais verde e sustentável!</h1><p>Registre problemas ambientais e acompanhe o andamento das ocorrências da sua comunidade.</p><button class="primary" data-go="registrar">＋ Registrar ocorrência <span>→</span></button></div></div>
   <div class="stats">
     <article class="stat"><div class="stat-top">Total de ocorrências <span class="stat-icon">🌿</span></div><div class="stat-num" id="stat-total">0</div><div class="stat-foot">Relatos neste dispositivo</div></article>
     <article class="stat"><div class="stat-top">Resolvidas <span class="stat-icon" style="background:#e4f1ff">✓</span></div><div class="stat-num" id="stat-resolved">0</div><div class="stat-foot">Marcadas como resolvidas</div></article>
@@ -323,17 +321,12 @@
     <section class="panel quick-panel"><div class="panel-head"><div><h2>Acesse rapidamente</h2><span class="muted">O que você quer fazer hoje?</span></div></div><div class="quick-grid">
       <button class="quick quick-register" data-go="registrar"><span class="quick-icon">⚠️</span><span><b>Denunciar ocorrência</b><small>Ajude a cuidar da cidade</small></span></button>
       <button class="quick quick-guide" data-go="guia"><span class="quick-icon">🍃</span><span><b>Guia ambiental</b><small>Dicas para o dia a dia</small></span></button>
-      <button class="quick quick-map" data-go="conquistas"><span class="quick-icon">🏆</span><span><b>Conquistas</b><small>Acompanhe seu progresso</small></span></button>
-      <button class="quick quick-actions" data-go="acoes"><span class="quick-icon">👥</span><span><b>Ações comunitárias</b><small>Participe da comunidade</small></span></button>
     </div><p class="quick-quote">“Juntos por uma cidade melhor!” 🌱</p></section>
   </div>
   <div class="section-title"><div><h2>Inspire-se para cuidar do planeta</h2><p>Natureza, reciclagem e energia limpa.</p></div></div>
-  <div class="photo-grid">
-    <div class="photo" style="background-image:url('https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=500&q=80')"><span>Preserve as florestas</span></div>
     <div class="photo" style="background-image:url('https://images.unsplash.com/photo-1497250681960-ef046c08a56e?auto=format&fit=crop&w=500&q=80')"><span>Plante mais verde</span></div>
     <div class="photo" style="background-image:url('https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=500&q=80')"><span>Recicle corretamente</span></div>
   </div>
-<section class="panel impact-panel" style="margin-top:14px"><div class="panel-head"><div><h2>📊 Indicadores ambientais</h2><span class="muted">Resumo dos relatos deste dispositivo</span></div></div><div id="impact-chart" class="impact-chart" aria-live="polite"></div><p class="muted">Indicadores baseados apenas nos dados locais disponíveis; não são estatísticas oficiais da cidade.</p></section>
 </section>
 <section class="view" id="view-registrar">
   <div class="section-title" style="margin-top:0"><div><div class="eyebrow">Faça sua parte</div><h2 style="font-size:25px;margin-top:5px">Registrar ocorrência</h2><p>Ajude a identificar problemas ambientais na sua região.</p></div></div>
@@ -410,33 +403,6 @@
     <article class="feature"><div class="feature-img" style="background-image:url('https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=700&q=80')"></div><div class="feature-body"><h3>🔥 Prevenção de queimadas</h3><p>Não coloque fogo em lixo ou vegetação. Em situações perigosas, afaste-se e procure as autoridades competentes.</p></div></article>
     <article class="feature"><div class="feature-img" style="background-image:url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=700&q=80')"></div><div class="feature-body"><h3>🚲 Mobilidade sustentável</h3><p>Quando for seguro e viável, caminhe, pedale ou compartilhe deslocamentos para reduzir impactos ambientais.</p></div></article>
   </div>
-<section class="panel sustainability-quiz" style="margin-top:16px"><div class="panel-head"><div><h2>🌱 Desafio sustentável</h2><span class="muted">Uma pergunta nova a cada rodada • +1 ponto por acerto</span></div><span class="tag blue" id="quiz-progress">Desafio 1</span></div><p><strong id="quiz-question">Carregando desafio...</strong></p><div class="quiz-options" id="quiz-options"></div><p id="quiz-feedback" class="muted" aria-live="polite">Escolha uma resposta para aprender e ganhar pontos.</p><button class="primary" id="quiz-next" type="button" hidden style="margin-top:8px">Próximo desafio →</button></section>
-</section>
-<section class="view" id="view-acoes">
-  <div class="section-title" style="margin-top:0"><div><div class="eyebrow">Faça parte da mudança</div><h2 style="font-size:25px;margin-top:5px">Ações comunitárias</h2><p>Ideias de atividades que você pode organizar com sua comunidade.</p></div></div>
-  <div id="public-content-acoes" class="actions-grid" aria-live="polite"></div>
-  <div class="notice">As atividades abaixo são sugestões de participação. Não são eventos confirmados ou inscrições oficiais.</div>
-  <div class="actions-grid">
-    <article class="feature"><div class="feature-img" style="background-image:url('https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=700&q=80')"></div><div class="feature-body"><h3>🧹 Mutirão de limpeza</h3><p>Organize uma ação com autorização local, equipamentos de proteção e descarte adequado dos resíduos.</p><button class="primary action-interest" data-action="Mutirão de limpeza">Tenho interesse</button></div></article>
-    <article class="feature"><div class="feature-img" style="background-image:url('https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=700&q=80')"></div><div class="feature-body"><h3>🌱 Plantio de árvores</h3><p>Mobilize vizinhos para cuidar de mudas apropriadas, com orientação e autorização necessárias.</p><button class="primary action-interest" data-action="Plantio de árvores">Tenho interesse</button></div></article>
-    <article class="feature"><div class="feature-img" style="background-image:url('https://images.unsplash.com/photo-1531206715517-5c0ba140b2b8?auto=format&fit=crop&w=700&q=80')"></div><div class="feature-body"><h3>📚 Educação ambiental</h3><p>Compartilhe dicas sobre reciclagem, água, energia e proteção da natureza em escolas e grupos.</p><button class="primary action-interest" data-action="Educação ambiental">Tenho interesse</button></div></article>
-  </div><section class="panel" style="margin-top:16px"><h2>Minhas manifestações de interesse</h2><div id="interest-list" class="muted" style="margin-top:12px">Você ainda não marcou interesse em uma ação.</div></section>
-</section>
-<section class="view" id="view-conquistas">
-  <div class="section-title"><div><h1>🏆 Pontos e conquistas</h1><p>Ações sustentáveis e aprendizado merecem reconhecimento.</p></div></div>
-  <div id="public-content-conquistas" class="achievement-grid" aria-live="polite"></div>
-  <div class="notice" id="eco-challenge-progress">Complete desafios para desbloquear novas medalhas.</div><div class="stats-grid" style="margin-bottom:16px">
-    <article class="stat"><div class="stat-label">Seus pontos</div><div class="stat-value" id="eco-points-total">0</div><div class="stat-foot">Sincronizado na conta quando conectado</div></article>
-    <article class="stat"><div class="stat-label">Conquistas desbloqueadas</div><div class="stat-value" id="eco-badges-count">0</div><div class="stat-foot">Continue participando</div></article>
-  </div>
-  <section class="panel"><div class="panel-head"><div><h2>Suas medalhas</h2><span class="muted">Conquistas disponíveis</span></div></div>
-    <div class="achievement-grid" id="eco-achievements"></div>
-  </section>
-  <section class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>Como ganhar pontos</h2><span class="muted">Regras atuais</span></div></div>
-    <div class="achievement-rule"><span>🌱</span><div><strong>Aprendiz sustentável</strong><p class="muted">Cada resposta correta vale <b>+1 ponto</b>. São 20 desafios, com medalhas por metas de acertos.</p></div></div>
-    <div class="achievement-rule"><span>📍</span><div><strong>Participação cidadã</strong><p class="muted">Registre uma ocorrência relevante e completa. Pontos por denúncias ainda não são concedidos automaticamente para evitar abuso.</p></div></div>
-    <p class="muted">Com a conta conectada, os pontos e medalhas são sincronizados entre dispositivos. A pontuação é comunitária e ainda não representa recompensa financeira nem validação oficial.</p><section class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>Minhas ocorrências</h2><span class="muted">Relatos enviados enquanto você estava conectado à sua conta</span></div></div><div id="my-reports-list" class="muted">Entre na sua conta para consultar seus relatos.</div></section>
-  </section>
 </section>
 <section class="view" id="view-admin">
   <div class="section-title" style="margin-top:0"><div><div class="eyebrow">Gestão da comunidade</div><h2 style="font-size:25px;margin-top:5px">Painel administrativo</h2><p>O novo painel foi integrado nesta área do site.</p></div><a class="secondary" href="./admin.html" target="_blank" rel="noopener" style="text-decoration:none;padding:10px 14px;border-radius:10px">Abrir em nova aba ↗</a></div>
@@ -610,9 +576,9 @@ function load(k,fallback){try{return JSON.parse(localStorage.getItem(k))??fallba
 function save(){localStorage.setItem(STORE,JSON.stringify(reports))}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const labels={inicio:'Início',mapa:'Mapa ambiental',registrar:'Registrar ocorrência',ocorrencias:'Ocorrências',guia:'Guia sustentável',acoes:'Ações comunitárias',perfil:'Meu perfil',admin:'Administração',conquistas:'Pontos e conquistas'};
-function go(view){if(!labels[view])return;if(['acoes','conquistas'].includes(view)&&(!authUser||!authUser.emailVerified||!profile.name?.trim()||!profile.city?.trim())){alert('Para participar de ações e acumular pontos, crie uma conta, confirme seu e-mail e complete seu nome e cidade em Meu perfil. Os relatos públicos continuam disponíveis sem conta.');view='perfil'}document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el.id==='view-'+view));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));document.getElementById('crumb-title').textContent=labels[view];if(view==='mapa')setTimeout(()=>{initMap('full-map');maps['full-map']?.invalidateSize();renderMap()},250);if(view==='inicio')setTimeout(()=>{initMap('mini-map');maps['mini-map']?.invalidateSize();renderMap()},250);if(view==='conquistas')renderAchievements();if(view==='ocorrencias')renderReports();if(view==='perfil')fillProfile();if(view==='admin')renderAdmin();window.scrollTo({top:0,behavior:'smooth'})}
+function go(view){if(!labels[view])return;if(['acoes','conquistas'].includes(view)&&(!authUser||!authUser.emailVerified||!profile.name?.trim()||!profile.city?.trim())){alert('Para participar de ações e acumular pontos, crie uma conta, confirme seu e-mail e complete seu nome e cidade em Meu perfil. Os relatos públicos continuam disponíveis sem conta.');view='perfil'}document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el.id==='view-'+view));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));document.getElementById('crumb-title').textContent=labels[view];if(view==='mapa')setTimeout(()=>{initMap('full-map');maps['full-map']?.invalidateSize();renderMap()},250);if(view==='inicio')setTimeout(()=>{initMap('mini-map');maps['mini-map']?.invalidateSize();renderMap()},250);if(view==='ocorrencias')renderReports();if(view==='perfil')fillProfile();if(view==='admin')renderAdmin();window.scrollTo({top:0,behavior:'smooth'})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-view]');if(b)go(b.dataset.go||b.dataset.view)});
-function render(){document.getElementById('stat-total').textContent=reports.length;document.getElementById('stat-resolved').textContent=reports.filter(r=>r.status==='Resolvida').length;document.getElementById('stat-progress').textContent=reports.filter(r=>r.status==='Em andamento').length;document.getElementById('stat-pending').textContent=reports.filter(r=>r.status==='Pendente').length;renderRecent();renderReports();renderInterests();renderMap();renderImpactChart()}
+function render(){document.getElementById('stat-total').textContent=reports.length;document.getElementById('stat-resolved').textContent=reports.filter(r=>r.status==='Resolvida').length;document.getElementById('stat-progress').textContent=reports.filter(r=>r.status==='Em andamento').length;document.getElementById('stat-pending').textContent=reports.filter(r=>r.status==='Pendente').length;renderRecent();renderReports();renderMap()}
 function renderImpactChart(){const el=document.getElementById('impact-chart');if(!el)return;const counts={};reports.forEach(r=>{const k=r.category||'Outros';counts[k]=(counts[k]||0)+1});const entries=Object.entries(counts).sort((a,b)=>b[1]-a[1]);if(!entries.length){el.innerHTML='<p class="muted">Registre ocorrências para visualizar os indicadores por categoria.</p>';return}const max=Math.max(1,...entries.map(x=>x[1]));el.innerHTML=entries.map(([name,n])=>'<div class="impact-row"><span>'+escapeHtml(name)+'</span><div class="impact-track" role="img" aria-label="'+escapeHtml(name)+': '+n+' ocorrência(s)"><div class="impact-bar" style="width:'+(n/max*100)+'%"></div></div><strong>'+n+'</strong></div>').join('')}
 
 // O painel só opera quando o token Firebase contém a custom claim admin=true.
