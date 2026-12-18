@@ -574,8 +574,16 @@ initFirebase();
 let publicContentUnsubscribe=null,publicContentCache=[];
 function escapePublicContent(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderPublicContents(){
- const city=(profile?.city||'').trim().toLocaleLowerCase('pt-BR');
- const visible=publicContentCache.filter(x=>x.publicado===true&&(x.municipioId==='global'||!x.municipioId||(city&&String(x.municipioNome||'').trim().toLocaleLowerCase('pt-BR')===city)));
+ const city=normalizeMunicipality(profile?.city||'');
+ const visible=publicContentCache.filter(x=>{
+  if(x.publicado!==true)return false;
+  // Conteúdo global precisa ser explicitamente marcado como "global".
+  // Registros antigos sem ID, mas com nome do município, continuam restritos ao município correspondente.
+  if(x.municipioId==='global')return true;
+  const contentCity=normalizeMunicipality(x.municipioNome||'');
+  if(x.municipioId||contentCity)return !!city&&!!contentCity&&contentCity===city;
+  return false;
+ });
  const sections={guia:[],acoes:[],conquistas:[],inicio:[]};
  visible.forEach(x=>{if(sections[x.secao])sections[x.secao].push(x)});
  Object.entries(sections).forEach(([section,items])=>{
@@ -755,7 +763,11 @@ document.getElementById('report-form').addEventListener('submit',async e=>{
  const file=document.getElementById('photo').files[0];
  const place=document.getElementById('place').value.trim(),lat=document.getElementById('latitude').value,lng=document.getElementById('longitude').value,button=e.target.querySelector('button[type="submit"]');button.disabled=true;
  try{
-  await firestoreDb.collection('ocorrencias').add({categoria:category,local:place,descricao:description,municipioId:municipalityId,municipio:municipalityName,status:'Pendente',latitude:lat?Number(lat):null,longitude:lng?Number(lng):null,...(authUser?{ownerUid:authUser.uid}:{}),criadoEm:firebase.firestore.FieldValue.serverTimestamp()});
+  const savedOccurrence=await firestoreDb.collection('ocorrencias').add({categoria:category,local:place,descricao:description,municipioId:municipalityId,municipio:municipalityName,status:'Pendente',latitude:lat?Number(lat):null,longitude:lng?Number(lng):null,...(authUser?{ownerUid:authUser.uid}:{}),criadoEm:firebase.firestore.FieldValue.serverTimestamp()});
+  // Atualização otimista: o relato aparece imediatamente no painel, sem depender do próximo ciclo do listener.
+  const immediateReport={id:savedOccurrence.id,category,place,description,lat:lat?Number(lat):null,lng:lng?Number(lng):null,photo:'',status:'Pendente',created:new Date().toISOString(),cloud:true,ownerUid:authUser.uid,municipio:municipalityName,municipioId};
+  reports=[immediateReport,...reports.filter(r=>r.id!==savedOccurrence.id)];
+  render();renderMap();renderMyReports();
   document.getElementById('form-message').textContent=file?'Ocorrência enviada e compartilhada com a comunidade. Atenção: o relato foi salvo sem a foto, pois o armazenamento de imagens ainda não está configurado.':'Ocorrência enviada ao Firebase e compartilhada com a comunidade.';
   e.target.reset();clearLoc();document.getElementById('photo-preview').style.display='none';await loadCloudReports();setTimeout(()=>go('ocorrencias'),350);
  }catch(err){console.error('Falha ao salvar ocorrência no Firebase:',err);const code=err&&err.code?err.code:'erro-desconhecido';let help='Erro ('+code+'). ';if(code==='permission-denied')help+='O Firestore recusou o envio. Confira se as regras de firestore.rules foram publicadas no Console do Firebase e se o município selecionado existe na coleção municipios.';else if(code==='unauthenticated')help+='Sua sessão expirou. Entre novamente em Meu perfil.';else if(code==='auth/operation-not-allowed')help+='Ative o método E-mail/senha em Firebase > Authentication > Sign-in method.';else if(code==='unavailable'||code==='deadline-exceeded')help+='Falha de conexão com o Firebase. Verifique a internet e tente novamente.';else help+=(err&&err.message?err.message:'Verifique o login e as regras do Firestore.');document.getElementById('form-message').textContent=help}
