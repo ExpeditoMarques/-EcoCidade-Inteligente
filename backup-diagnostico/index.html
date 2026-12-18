@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#075b45"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><meta name="description" content="EcoCidade Inteligente — tecnologia que cuida do planeta.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<title>EcoCidade Inteligente</title>
+
+<style>
+:root{color-scheme:light;--forest:#032f29;--forest2:#075746;--green:#07845b;--lime:#a7ed59;--blue:#1686c9;--ink:#123d35;--muted:#66827a;--line:#e2eee8;--paper:#eff6f3;--white:#fff;--shadow:0 8px 25px #103d2b12;--radius:18px}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #77c9ff;outline-offset:3px}button:disabled{opacity:.6;cursor:not-allowed}
+.app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:26px;padding:25px 15px;background:linear-gradient(165deg,#032f29,#004539 82%);color:#fff}.brand{display:flex;align-items:center;gap:11px;padding:0 6px}.logo,.brand-mark{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:15px;background:linear-gradient(145deg,#baf36b,#1dbb72);color:#073f35;font-size:24px;font-weight:900}.brand strong{display:block;font-size:17px;line-height:1.1;letter-spacing:-.5px;color:#fff}.brand-intel{color:var(--lime)}.brand small{display:block;color:#b5d8cd;font-size:10px;margin-top:6px}.navlabel{padding:0 12px;margin:0 0 8px;color:#86b5a6;font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}.nav{display:grid;gap:6px}.nav button{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border:1px solid transparent;border-radius:12px;background:transparent;color:#d8e9e2;text-align:left;font-weight:650;transition:background .18s,color .18s}.nav button:hover{background:#ffffff12;color:#fff}.nav button.active{background:linear-gradient(100deg,#20a45c,#087d58);color:#fff;box-shadow:0 8px 20px #001d1926}.nav .ico{width:23px;text-align:center;font-size:19px}.side-note{margin-top:auto;padding:17px;border:1px solid #ffffff1a;border-radius:18px;background:linear-gradient(145deg,#0b5949,#0b4039)}.side-note b{display:block;margin:7px 0;font-size:13px;color:#fff}.side-note p{margin:0;color:#b8d7ce;font-size:11px;line-height:1.6}
+.main{min-width:0}.topbar{position:relative;z-index:20;min-height:100px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px clamp(18px,3vw,42px);background:linear-gradient(90deg,#032f29f5 0%,#064b3cdd 50%,#052f2940 100%),url('https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=1800&q=85') center 48%/cover;color:#fff;border-bottom:1px solid #ffffff20}.crumb,.crumb b{color:#fff}.crumb{font-size:12px}.crumb b{font-size:15px}.top-actions{display:flex;align-items:center;gap:10px}.search{width:min(260px,25vw);padding:10px 14px;border:1px solid #ffffff35;border-radius:12px;background:#ffffff16;color:#fff}.search::placeholder{color:#e2f1e9}.status{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:30px;background:#e5f8e9;color:#24754a;font-size:11px;font-weight:750}.dot{width:7px;height:7px;border-radius:50%;background:#20b65e;box-shadow:0 0 0 4px #20b65e1a}.avatar{width:38px;height:38px;display:grid;place-items:center;border-radius:13px;background:#d9f2e1;color:var(--forest);font-weight:850}.install-app{padding:10px 13px;border:0;border-radius:12px;background:var(--lime);color:var(--forest);font-size:12px;font-weight:800}.install-app[hidden]{display:none!important}.content{max-width:1750px;margin:0 auto;padding:22px clamp(16px,2.4vw,34px) 45px}.view{display:none;min-width:0}.view.active{display:block;animation:fadeIn .22s ease-out}@keyframes fadeIn{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.hero{position:relative;isolation:isolate;display:flex;align-items:center;min-height:245px;overflow:hidden;padding:clamp(24px,3vw,42px);border-radius:22px;color:#fff;background:linear-gradient(90deg,#032f29f5 0%,#064b3be8 42%,#064d3b45 100%),url('https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1800&q=85') center 55%/cover;box-shadow:0 14px 34px #073f3518}.hero:after{content:"";position:absolute;z-index:-1;right:6%;bottom:-95px;width:250px;height:250px;border:1px solid #ffffff25;border-radius:50%;box-shadow:0 0 0 32px #ffffff08,0 0 0 64px #ffffff06}.hero-copy{max-width:590px;position:relative;z-index:1}.eyebrow{font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:850;color:var(--lime)}.hero h1{max-width:570px;margin:12px 0;font-size:clamp(30px,3vw,44px);line-height:1.06;letter-spacing:-1.4px}.hero p{max-width:480px;margin:0 0 22px;color:#e0f1e9;font-size:14px;line-height:1.7}.primary,.secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border:0;border-radius:12px;font-weight:800;text-decoration:none;transition:transform .18s,filter .18s}.primary{background:linear-gradient(110deg,#b9f36a,#56d782);color:#123d30;box-shadow:0 8px 22px #001d1930}.primary:hover,.secondary:hover{transform:translateY(-1px);filter:brightness(.98)}.secondary{background:#fff;color:var(--forest);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:17px 0}.stat,.panel,.quick,.feature{min-width:0;background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}.stat{padding:16px;transition:transform .18s,box-shadow .18s}.stat:hover{transform:translateY(-2px);box-shadow:0 15px 34px #123c2b12}.stat-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px;font-weight:700}.stat-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:13px;background:#e8f8ed;font-size:19px}.stat-num{margin:8px 0 0;font-size:clamp(24px,2vw,31px);line-height:1.15;font-weight:900;letter-spacing:-1px;color:var(--forest)}.stat-foot{margin-top:6px;color:var(--muted);font-size:10px}.stat-foot em{color:#168a50;font-style:normal;font-weight:800}.section-title{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:25px 0 13px}.section-title h2{margin:0;font-size:19px;letter-spacing:-.55px}.section-title p{margin:4px 0 0;color:var(--muted);font-size:12px}.quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.quick{display:flex;align-items:center;gap:12px;padding:14px;text-align:left;color:var(--ink);transition:transform .18s,border-color .18s}.quick:hover{transform:translateY(-3px);border-color:#a6d8ba}.quick-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:14px;background:#e2f7e8;font-size:21px}.quick:nth-child(2) .quick-icon{background:#e4f1ff}.quick:nth-child(3) .quick-icon{background:#fff0d7}.quick:nth-child(4) .quick-icon{background:#eee7ff}.quick b{display:block;font-size:12px}.quick small{display:block;margin-top:3px;color:var(--muted);font-size:10px}.columns{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.95fr) minmax(220px,.75fr);align-items:stretch;gap:14px;margin-top:18px}.panel{padding:17px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.panel h2{margin:0;font-size:15px;letter-spacing:-.3px}.muted{color:var(--muted);font-size:11px}.mapmock{position:relative;height:260px;overflow:hidden;border:1px solid #dbe9e2;border-radius:15px;background:#edf5ee}#map,#mini-map,#full-map{width:100%;height:100%;min-height:0;z-index:1}.map-fallback{height:100%;display:grid;place-items:center;padding:20px;text-align:center;color:#557568;background:repeating-linear-gradient(35deg,#e9f3e9,#e9f3e9 40px,#f8fcf8 41px,#f8fcf8 54px)}.legend{display:flex;flex-wrap:wrap;gap:13px;margin-top:12px;color:var(--muted);font-size:10px}.legend-dot{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%}.issue-list{display:grid}.issue{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid #edf2ef}.issue:last-child{padding-bottom:0;border:0}.issue-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:13px;background:#fff0db;font-size:18px}.issue:nth-child(2) .issue-icon{background:#ffe9e9}.issue:nth-child(3) .issue-icon{background:#e8f2ff}.issue-info{flex:1;min-width:0}.issue-info b{display:block;margin:2px 0 4px;font-size:12px}.issue-info small{color:var(--muted);font-size:10px}.tag{height:max-content;padding:5px 8px;border-radius:30px;background:#fff0db;color:#926017;font-size:9px;font-weight:850;white-space:nowrap}.tag.red{background:#ffe9e9;color:#b43b3b}.tag.blue{background:#e8f2ff;color:#2865a0}.quick-panel .quick-grid{grid-template-columns:1fr;gap:8px}.quick-panel .quick{padding:10px;border-radius:13px;box-shadow:none}.quick-panel .quick-icon{width:35px;height:35px;flex-basis:35px;border-radius:12px;font-size:17px}.quick-panel .quick b{font-size:11px}.quick-panel .quick-register{background:#209b50;color:#fff;border:0}.quick-panel .quick-register .quick-icon,.quick-panel .quick-map .quick-icon{background:#ffffff2b}.quick-panel .quick-map{background:#187fbd;color:#fff;border:0}.quick-panel .quick-guide{background:#e2f7e8;color:#075c3e;border:0}.quick-panel .quick-actions{background:#eee7ff;color:#5533a6;border:0}.quick-quote{margin:14px 4px 0;text-align:center;color:#087f5b;font-family:Georgia,serif;font-size:12px;font-weight:700;font-style:italic;line-height:1.6}
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.photo{position:relative;height:100px;overflow:hidden;border-radius:13px;background-size:cover;background-position:center}.photo span{position:absolute;right:0;bottom:0;left:0;padding:22px 9px 8px;background:linear-gradient(transparent,#073c2de0);color:#fff;font-size:10px;font-weight:750}.guide-grid,.actions-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.feature{overflow:hidden}.feature-img{height:155px;background-size:cover;background-position:center}.feature-body{padding:17px}.feature h3{margin:0 0 7px;font-size:15px}.feature p{margin:0 0 13px;color:var(--muted);font-size:12px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.field{display:grid;gap:7px;min-width:0}.field.full{grid-column:1/-1}.field label{font-size:12px;font-weight:800}.field input,.field select,.field textarea{width:100%;min-width:0;padding:12px 13px;border:1px solid #d8e7df;border-radius:12px;background:#fbfdfb;color:var(--ink)}.field textarea{min-height:112px;resize:vertical}.notice{margin-bottom:16px;padding:14px 16px;border:1px solid #cfe8d9;border-radius:14px;background:#edf8f0;color:#315f4e;font-size:12px;line-height:1.65}.report{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px;padding:15px;border:1px solid var(--line);border-radius:15px;background:#fff}.empty{padding:32px;text-align:center;color:var(--muted);font-size:12px}.footer{padding:28px 10px 0;text-align:center;color:#81938c;font-size:10px}.mobile-menu{display:none}.quiz-options,.accessibility-controls{display:flex;flex-wrap:wrap;gap:8px}.quiz-option{min-height:42px;text-align:left}body.eco-large-text{font-size:17px}body.eco-large-text .muted,body.eco-large-text .stat-foot{font-size:1em}body.eco-high-contrast{background:#fff!important;color:#000!important;--ink:#000;--muted:#222;--line:#555;--paper:#fff}body.eco-high-contrast .panel,body.eco-high-contrast .stat{border:2px solid #222!important;box-shadow:none!important}
+@media(max-width:1250px){.app{grid-template-columns:225px minmax(0,1fr)}.content{padding:18px 18px 38px}.columns{grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr)}.quick-panel{grid-column:1/-1}.quick-panel .quick-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.quick-panel .quick{flex-direction:column;text-align:center;align-items:center}.quick-panel .quick small{display:none}.stats{gap:10px}}
+@media(max-width:900px){.app{display:block}.sidebar{position:fixed;z-index:40;left:0;right:0;top:auto;bottom:0;height:auto;overflow:visible;padding:7px 5px calc(7px + env(safe-area-inset-bottom));background:#fff;color:var(--ink);border:0;border-top:1px solid var(--line);box-shadow:0 -8px 28px #123c2b12}.brand,.side-note,.navlabel{display:none}.nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.nav button{min-width:0;min-height:51px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:5px 2px;border-radius:12px;color:#66817a;text-align:center;font-size:9px}.nav .ico{width:auto;font-size:18px}.nav button.active,.nav button:hover{background:#e4f7e9;color:#08784c;box-shadow:none}.topbar{min-height:75px;padding:12px 16px;background:linear-gradient(105deg,#073f35f5,#0b6650d9),url('https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=1200&q=80') center/cover;color:#fff}.crumb,.crumb b{color:#fff}.search,.status{display:none}.topbar .avatar{background:#d9f2e1;color:#073f35}.content{padding:14px 13px calc(105px + env(safe-area-inset-bottom))}.hero{min-height:250px;padding:24px;border-radius:20px;background-position:60% center}.hero h1{font-size:clamp(28px,5vw,38px)}.hero p{font-size:13px}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{padding:13px}.stat-num{font-size:27px}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.quick{min-height:76px;padding:11px}.columns{grid-template-columns:minmax(0,1fr);gap:12px}.quick-panel{grid-column:auto}.quick-panel .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-panel .quick{flex-direction:row;align-items:center;text-align:left}.quick-panel .quick small{display:block}.panel{padding:14px}.mapmock{height:300px}.guide-grid,.actions-grid{grid-template-columns:minmax(0,1fr);gap:11px}.feature{display:grid;grid-template-columns:110px minmax(0,1fr)}.feature-img{height:100%;min-height:125px}.feature-body{padding:13px}.form-grid{grid-template-columns:minmax(0,1fr);gap:13px}.field.full{grid-column:auto}.field input,.field select,.field textarea{font-size:16px}.section-title{align-items:flex-start;flex-wrap:wrap}.section-title>button{max-width:100%}#view-mapa .mapmock{height:calc(100dvh - 300px);min-height:320px;max-height:580px}}
+@media(max-width:430px){.topbar{min-height:65px;padding:9px 11px}.top-actions{gap:6px}.install-app{padding:8px 9px;font-size:10px}.content{padding:11px 9px calc(100px + env(safe-area-inset-bottom))}.hero{min-height:245px;padding:19px}.hero h1{font-size:28px;letter-spacing:-.8px}.hero p{font-size:12px}.primary,.secondary{padding:10px 12px;font-size:12px}.stat{padding:10px;border-radius:15px}.stat-top{font-size:10px}.stat-icon{width:34px;height:34px;border-radius:11px}.stat-num{font-size:23px}.stat-foot{font-size:9px}.quick{padding:9px 7px;gap:7px}.quick-icon{width:34px;height:34px;flex-basis:34px;font-size:17px}.quick b{font-size:10px}.quick small{font-size:9px}.panel{padding:11px;border-radius:16px}.panel-head{gap:8px}.panel h2{font-size:13px}.mapmock{height:265px}.quick-panel .quick-grid{grid-template-columns:1fr}.quick-panel .quick{flex-direction:row;text-align:left}.quick-panel .quick small{display:block}.nav button{font-size:8px}.nav .ico{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* Ajustes responsivos adicionais: celular, tablet e computador */
+@media (max-width: 900px) {
+  .sidebar { padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); }
+  .nav {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 5px;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+  .nav button {
+    flex: 0 0 82px;
+    width: 82px;
+    min-width: 82px;
+    min-height: 54px;
+    font-size: 9px;
+    white-space: normal;
+  }
+  .content { padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
+  .guide-grid, .actions-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #view-mapa .guide-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  #view-mapa .guide-grid .feature:last-child { grid-column: 1 / -1; }
+  .topbar { gap: 8px; }
+  .crumb b { font-size: 14px; }
+}
+@media (max-width: 560px) {
+  .sidebar { padding-left: 5px; padding-right: 5px; }
+  .nav button { flex-basis: 75px; width: 75px; min-width: 75px; min-height: 50px; }
+  .content { padding: 12px 10px calc(76px + env(safe-area-inset-bottom)); }
+  .section-title { gap: 9px; }
+  .section-title h2 { font-size: 18px; }
+  .photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .photo { height: 94px; }
+  .guide-grid, .actions-grid { grid-template-columns: minmax(0, 1fr); }
+  #view-mapa .guide-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  #view-mapa .guide-grid .feature:last-child { grid-column: auto; }
+  #view-mapa .mapmock { height: 55dvh; min-height: 300px; max-height: 520px; }
+  #view-mapa .panel { min-width: 0; }
+  .feature { grid-template-columns: 95px minmax(0, 1fr); }
+  #view-mapa .guide-grid .feature { display: block; }
+  #view-mapa .guide-grid .feature-body { padding: 16px; }
+  #view-mapa .guide-grid .primary { max-width: 100%; white-space: normal; text-align: center; }
+  .stat-num { overflow-wrap: anywhere; }
+  .top-actions { gap: 5px; }
+  .avatar { flex: 0 0 38px; }
+}
+@media (min-width: 901px) and (max-width: 1200px) {
+  .app { grid-template-columns: 210px minmax(0, 1fr); }
+  .sidebar { padding-left: 10px; padding-right: 10px; }
+  .nav button { padding: 10px 8px; font-size: 12px; }
+  .guide-grid, .actions-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #view-mapa .guide-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+
+
+/* Correção de layout mobile: evita cartões comprimidos e menus sobrepostos */
+@media (max-width: 900px) {
+  .sidebar { left:0; right:0; width:100%; overflow:hidden; }
+  .nav { display:flex !important; flex-flow:row nowrap !important; justify-content:flex-start; align-items:stretch; width:100%; max-width:100%; overflow-x:auto !important; overflow-y:hidden; }
+  .nav button { display:flex; flex:0 0 78px !important; width:78px !important; min-width:78px !important; max-width:78px; white-space:normal; overflow-wrap:anywhere; line-height:1.15; }
+  .nav button .ico { flex:0 0 auto; line-height:1.2; }
+  .quick-panel .quick-grid { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:9px; }
+  .quick-panel .quick { display:flex; flex-direction:row !important; align-items:flex-start; justify-content:flex-start; min-width:0; width:100%; gap:8px; padding:10px 8px; text-align:left !important; }
+  .quick-panel .quick > span:last-child, .quick-panel .quick > div:last-child { flex:1 1 auto; min-width:0; }
+  .quick-panel .quick b, .quick-panel .quick small { white-space:normal; overflow-wrap:anywhere; word-break:normal; }
+  .quick-panel .quick b { font-size:12px; line-height:1.3; }
+  .quick-panel .quick small { font-size:10px; line-height:1.35; }
+  .quick-panel .quick-icon { flex:0 0 32px !important; width:32px !important; height:32px !important; }
+  .quick-quote { overflow-wrap:anywhere; }
+  .section-title > * { min-width:0; }
+  .panel, .stat, .quick, .feature { min-width:0; }
+}
+@media (max-width: 430px) {
+  .nav button { flex-basis:72px !important; width:72px !important; min-width:72px !important; max-width:72px; font-size:9px; }
+  .quick-panel .quick-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  .quick-panel .quick { gap:6px; padding:9px 7px; }
+  .quick-panel .quick b { font-size:11px; }
+  .quick-panel .quick small { font-size:9px; }
+  .content { padding-bottom:calc(72px + env(safe-area-inset-bottom)); }
+}
+
+
+/* MODO MOBILE: ajustes exclusivos para celulares; desktop e tablet permanecem inalterados */
+@media (max-width: 600px) {
+  html, body { width:100%; max-width:100%; overflow-x:hidden; }
+  .app { display:block; width:100%; min-width:0; }
+  .main, .content, .view { width:100%; min-width:0; max-width:100%; }
+  .topbar { min-height:60px; padding:10px 12px; gap:8px; }
+  .crumb { min-width:0; line-height:1.25; }
+  .crumb b { display:block; font-size:14px; overflow-wrap:anywhere; }
+  .top-actions { flex:0 0 auto; }
+  .avatar { width:34px; height:34px; flex-basis:34px; border-radius:11px; }
+  .install-app { max-width:112px; white-space:normal; line-height:1.15; }
+  .content { padding:12px 10px calc(84px + env(safe-area-inset-bottom)); }
+  .hero { min-height:0; padding:22px 17px; border-radius:17px; background-position:65% center; }
+  .hero-copy { width:100%; max-width:100%; }
+  .eyebrow { font-size:9px; letter-spacing:1.5px; }
+  .hero h1 { margin:9px 0; font-size:clamp(25px,7vw,32px); line-height:1.12; letter-spacing:-.7px; overflow-wrap:anywhere; }
+  .hero p { margin-bottom:16px; font-size:12px; line-height:1.55; }
+  .hero .primary { max-width:100%; white-space:normal; }
+  .stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:12px 0; }
+  .stat { padding:11px 10px; border-radius:14px; }
+  .stat-top { align-items:flex-start; font-size:10px; line-height:1.3; }
+  .stat-icon { width:30px; height:30px; flex:0 0 30px; font-size:16px; }
+  .stat-num { margin-top:7px; font-size:23px; overflow-wrap:anywhere; }
+  .stat-foot { font-size:9px; line-height:1.4; overflow-wrap:anywhere; }
+  .section-title { display:flex; align-items:flex-start; gap:8px; margin:20px 0 11px; }
+  .section-title > div { flex:1 1 auto; min-width:0; }
+  .section-title h2 { font-size:16px; line-height:1.3; overflow-wrap:anywhere; }
+  .section-title p { font-size:11px; line-height:1.4; }
+  .section-title > button, .section-title > a { flex:0 1 auto; font-size:11px; padding:8px 10px; }
+  .quick-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .quick { min-width:0; min-height:84px; align-items:flex-start; gap:8px; padding:10px 8px; border-radius:14px; }
+  .quick-icon { width:31px; height:31px; flex:0 0 31px; border-radius:10px; font-size:16px; }
+  .quick > span:last-child, .quick > div:last-child { flex:1 1 auto; min-width:0; }
+  .quick b { font-size:11px; line-height:1.3; overflow-wrap:anywhere; }
+  .quick small { font-size:9px; line-height:1.35; overflow-wrap:anywhere; }
+  .columns { grid-template-columns:minmax(0,1fr); gap:10px; margin-top:12px; }
+  .columns > * { min-width:0; }
+  .panel { padding:12px; border-radius:15px; }
+  .panel-head { align-items:flex-start; gap:8px; }
+  .panel h2 { font-size:14px; line-height:1.35; overflow-wrap:anywhere; }
+  .muted { font-size:10px; line-height:1.4; }
+  .quick-panel .quick-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:8px; }
+  .quick-panel .quick { min-height:112px; display:flex; flex-direction:column !important; align-items:flex-start; justify-content:flex-start; gap:7px; padding:10px 8px; text-align:left !important; }
+  .quick-panel .quick small { display:block; }
+  .quick-panel .quick b { font-size:11px; line-height:1.3; }
+  .quick-panel .quick small { font-size:9px; line-height:1.35; }
+  .quick-panel .quick-icon { width:31px; height:31px; flex:0 0 31px !important; }
+  .quick-quote { font-size:11px; line-height:1.45; }
+  .issue { gap:8px; }
+  .issue-info { min-width:0; }
+  .issue-info b { overflow-wrap:anywhere; }
+  .tag { white-space:normal; text-align:center; }
+  .mapmock { height:260px; }
+  #view-mapa .mapmock { height:55dvh; min-height:280px; max-height:480px; }
+  .guide-grid, .actions-grid { grid-template-columns:minmax(0,1fr) !important; gap:10px; }
+  .feature { grid-template-columns:94px minmax(0,1fr); }
+  .feature-img { min-height:112px; }
+  .feature-body { min-width:0; padding:11px; }
+  .feature h3 { font-size:13px; line-height:1.3; overflow-wrap:anywhere; }
+  .feature p { font-size:11px; line-height:1.45; overflow-wrap:anywhere; }
+  .feature .primary, .feature .secondary { max-width:100%; white-space:normal; }
+  .form-grid { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .field, .field input, .field select, .field textarea { min-width:0; max-width:100%; }
+  .field input, .field select, .field textarea { font-size:16px; }
+  .report { gap:8px; padding:11px; }
+  .report > * { min-width:0; overflow-wrap:anywhere; }
+  .empty { padding:22px 12px; line-height:1.55; }
+  /* Barra de navegação fixa, em uma única linha rolável e sem rótulos sobrepostos */
+  .sidebar { left:0; right:0; bottom:0; width:100%; height:auto; max-height:calc(72px + env(safe-area-inset-bottom)); padding:5px 6px calc(5px + env(safe-area-inset-bottom)); overflow:hidden; }
+  .nav { display:flex !important; flex-flow:row nowrap !important; align-items:stretch; justify-content:flex-start; gap:4px; width:100%; overflow-x:auto !important; overflow-y:hidden; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  .nav::-webkit-scrollbar { display:none; }
+  .nav button { flex:0 0 70px !important; width:70px !important; min-width:70px !important; max-width:70px; min-height:54px; padding:5px 3px; gap:3px; font-size:9px; line-height:1.15; white-space:normal; overflow-wrap:anywhere; }
+  .nav .ico { font-size:18px; line-height:1; }
+}
+@media (max-width: 360px) {
+  .content { padding-left:8px; padding-right:8px; }
+  .hero { padding:18px 14px; }
+  .quick-panel .quick { padding:8px 7px; }
+  .quick-panel .quick b { font-size:10px; }
+  .quick-panel .quick small { font-size:9px; }
+  .nav button { flex-basis:66px !important; width:66px !important; min-width:66px !important; max-width:66px; font-size:8px; }
+  .feature { grid-template-columns:82px minmax(0,1fr); }
+}
+
+
+/* Dica ambiental — cartão em destaque */
+.daily-tip-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 22px 0;
+  padding: 22px 24px;
+  overflow: hidden;
+  border: 1px solid #cfe7d7;
+  border-radius: 18px;
+  background: linear-gradient(115deg, #edf8f0 0%, #f8fcf8 62%, #e3f3e8 100%);
+  box-shadow: 0 8px 22px rgba(24, 92, 57, .08);
+}
+.daily-tip-card::after {
+  content: "";
+  position: absolute;
+  width: 170px;
+  height: 170px;
+  right: -52px;
+  top: -82px;
+  border-radius: 50%;
+  background: rgba(105, 177, 123, .10);
+  pointer-events: none;
+}
+.daily-tip-card .tip-plant {
+  display: grid;
+  place-items: center;
+  flex: 0 0 66px;
+  width: 66px;
+  height: 66px;
+  border-radius: 20px;
+  background: #d9efdf;
+  font-size: 34px;
+  box-shadow: inset 0 0 0 1px rgba(30, 110, 64, .08);
+}
+.daily-tip-card .tip-copy { position: relative; z-index: 1; min-width: 0; }
+.daily-tip-card .tip-copy > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #287347;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .09em;
+}
+.daily-tip-card .tip-copy h2 {
+  margin: 8px 0 7px;
+  color: #164d35;
+  font-size: clamp(18px, 2vw, 22px);
+  line-height: 1.25;
+}
+.daily-tip-card .tip-copy p {
+  margin: 0 0 14px;
+  color: #456454;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.daily-tip-card .tip-copy button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 9px 15px;
+  border: 0;
+  border-radius: 10px;
+  background: #197447;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .2s ease, transform .2s ease;
+}
+.daily-tip-card .tip-copy button:hover { background: #105d37; transform: translateY(-1px); }
+@media (max-width: 600px) {
+  .daily-tip-card { gap: 12px; margin: 16px 0; padding: 17px 15px; border-radius: 15px; }
+  .daily-tip-card .tip-plant { flex-basis: 48px; width: 48px; height: 48px; border-radius: 14px; font-size: 27px; }
+  .daily-tip-card .tip-copy h2 { font-size: 17px; }
+  .daily-tip-card .tip-copy p { font-size: 13px; }
+  .daily-tip-card .tip-copy button { min-height: 38px; padding: 8px 12px; font-size: 12px; }
+}
+
+
+/* Mapa e resumo municipal lado a lado */
+.occurrence-map-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(250px,.8fr);gap:16px;align-items:start;margin:16px 0}
+.occurrence-map-layout>.panel{min-width:0;margin:0}
+.municipality-occurrences-panel{max-height:650px;overflow:auto}
+.municipality-occurrence-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #edf2ef}
+.municipality-occurrence-item:last-child{border-bottom:0}
+.municipality-occurrence-item b{display:block;color:var(--ink,#173d30);font-size:13px}
+.municipality-occurrence-item small{display:block;margin-top:4px;color:var(--muted);font-size:11px}
+.municipality-occurrence-count{display:grid;place-items:center;min-width:34px;height:34px;padding:0 8px;border-radius:11px;background:#e4f3e9;color:#176b43;font-weight:800}
+@media(max-width:850px){.occurrence-map-layout{grid-template-columns:minmax(0,1fr)}.municipality-occurrences-panel{max-height:none}}
+
+#municipality-onboarding[hidden]{display:none!important}#municipality-onboarding{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:18px;background:#032f29cc;backdrop-filter:blur(7px)}.municipality-dialog{width:min(100%,460px);padding:26px;border:1px solid #dcebe2;border-radius:22px;background:#fff;box-shadow:0 24px 70px #001b153d}.municipality-dialog .eyebrow{color:#07845b}.municipality-dialog h2{margin:9px 0;font-size:24px;line-height:1.2;color:#123d35}.municipality-dialog p{color:#66827a;font-size:13px}.municipality-dialog input{width:100%;padding:13px;border:1px solid #d8e7df;border-radius:12px;background:#fbfdfb;color:#123d35}.municipality-dialog button{width:100%;margin-top:14px}
+</style>
+<link rel="stylesheet" href="./redesign-ocorrencias.css?v=5">
+</head>
+<body>
+<div id="municipality-onboarding" hidden role="dialog" aria-modal="true" aria-labelledby="municipality-title"><form class="municipality-dialog" id="municipality-onboarding-form"><div class="eyebrow">Bem-vindo ao EcoCidade</div><h2 id="municipality-title">Qual é a sua cidade?</h2><p>Informe o município onde você mora. Assim, mostraremos as ocorrências ambientais da sua cidade, sem misturar os registros de outros municípios.</p><label class="field"><span style="font-weight:800;font-size:12px">Cidade onde você mora</span><input id="municipality-onboarding-city" maxlength="100" required autocomplete="address-level2" placeholder="Ex.: Parnarama"></label><button class="primary" type="submit">Continuar para minha cidade</button></form></div>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="logo brand-mark" aria-label="Logo EcoCidade Inteligente" role="img"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="ecoBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#25c66a"/><stop offset="1" stop-color="#087c91"/></linearGradient><linearGradient id="ecoLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d5ff8d"/><stop offset="1" stop-color="#20b65a"/></linearGradient></defs><circle cx="32" cy="32" r="31" fill="url(#ecoBg)"/><circle cx="32" cy="32" r="27" fill="none" stroke="#ffffff" stroke-opacity=".25"/><circle cx="44" cy="15" r="5" fill="#ffe875"/><path d="M12 43h40v8H12z" fill="#b7f4ed"/><path d="M16 34h8v9h-8zm11-8h9v17h-9zm12 4h8v13h-8z" fill="#e8fbff"/><path d="M14 27C15 14 29 8 39 10 36 23 27 32 14 27Z" fill="url(#ecoLeaf)"/><path d="M14 27c8-2 15-7 22-14" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/><path d="M20 39c-1-10 7-17 17-18 1 10-6 18-17 18Z" fill="#48df82"/><path d="M21 38l12-13" stroke="#eaffd5" stroke-width="2" stroke-linecap="round"/><path d="M10 53c9-4 15-2 22 0s13 2 22-1" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-linecap="round"/></svg></div><div><strong>EcoCidade<br><span class="brand-intel">Inteligente</span></strong><small>Tecnologia que cuida do planeta</small></div></div>
+  <div><div class="navlabel">Menu principal</div><nav class="nav" aria-label="Menu principal">
+    <button class="active" data-view="inicio"><span class="ico">⌂</span>Início</button>
+    <button data-view="mapa"><span class="ico">⌖</span>Mapa ambiental</button>
+    <button data-view="registrar"><span class="ico">⊕</span>Registrar ocorrência</button>
+    <button data-view="ocorrencias"><span class="ico">▤</span>Ocorrências</button>
+    <button data-view="guia"><span class="ico">♧</span>Guia sustentável</button>
+    <button data-view="perfil"><span class="ico">◉</span>Meu perfil</button>
+    <button data-view="admin" id="admin-nav"><span class="ico">⚙</span>Painel administrativo</button>
+  </nav></div>
+  <div class="side-note"><div style="font-size:25px">🌱</div><b>Pequenas atitudes, grandes mudanças!</b><p>Uma cidade mais limpa começa com a participação de todos.</p></div>
+</aside>
+<div class="main">
+<header class="topbar"><div class="mobile-brand" aria-label="EcoCidade Inteligente"><div id="mobile-brand-logo"></div><div><strong>EcoCidade <span class="brand-intel">Inteligente</span></strong><small>Tecnologia que cuida do planeta</small></div></div><div class="crumb">EcoCidade / <b id="crumb-title">Início</b></div><div class="top-actions"><input class="search" id="search-all" placeholder="⌕  Buscar no sistema..." aria-label="Buscar"><button class="install-app" id="install-app" type="button">＋ Instalar app</button><button class="secondary" id="notifications-button" type="button" aria-label="Ativar notificações">🔔 Avisos</button><div class="status"><span class="dot"></span> Comunidade sustentável</div><div class="avatar">E</div></div></header>
+<main class="content">
+
+<section class="view active" id="view-inicio">
+  <div id="public-content-inicio" aria-live="polite"></div>
+  <div class="hero"><div class="hero-copy"><div class="eyebrow">🌎 Nosso futuro começa agora</div><h1>Juntos por uma cidade mais verde e sustentável!</h1><p>Registre problemas ambientais e acompanhe o andamento das ocorrências da sua comunidade.</p><button class="primary" data-go="registrar">＋ Registrar ocorrência <span>→</span></button></div></div>
+  <div class="stats">
+    <article class="stat"><div class="stat-top">Total de ocorrências <span class="stat-icon">🌿</span></div><div class="stat-num" id="stat-total">0</div><div class="stat-foot">Relatos neste dispositivo</div></article>
+    <article class="stat"><div class="stat-top">Resolvidas <span class="stat-icon" style="background:#e4f1ff">✓</span></div><div class="stat-num" id="stat-resolved">0</div><div class="stat-foot">Marcadas como resolvidas</div></article>
+    <article class="stat"><div class="stat-top">Em andamento <span class="stat-icon" style="background:#fff1d7">◷</span></div><div class="stat-num" id="stat-progress">0</div><div class="stat-foot">Relatos em acompanhamento</div></article>
+    <article class="stat"><div class="stat-top">Pendentes <span class="stat-icon" style="background:#ffebeb">!</span></div><div class="stat-num" id="stat-pending">0</div><div class="stat-foot">Aguardando acompanhamento</div></article>
+  </div>
+  <section class="daily-tip-card" aria-label="Dica ambiental do dia"><div class="tip-plant" aria-hidden="true">🌱</div><div class="tip-copy"><span>💡 DICA AMBIENTAL</span><h2>Pequenas atitudes fazem a diferença</h2><p>Reduza o uso de plástico, separe os resíduos e economize água sempre que puder.</p><button type="button" data-go="guia">Ver dicas sustentáveis <span aria-hidden="true">→</span></button></div></section>
+  <div class="columns">
+    <section class="panel"><div class="panel-head"><div><h2>Mapa ambiental</h2><span class="muted">Relatos com localização salva</span></div><button class="secondary" data-go="mapa">Ver mapa ↗</button></div><div class="mapmock"><div id="mini-map"></div></div><div class="legend"><span><i class="legend-dot" style="background:#df9a27"></i>Pendente</span><span><i class="legend-dot" style="background:#1685e8"></i>Em andamento</span><span><i class="legend-dot" style="background:#087f5b"></i>Resolvida</span></div></section>
+    <section class="panel"><div class="panel-head"><div><h2>Últimas ocorrências</h2><span class="muted" id="recent-subtitle">Relatos recentes de todos os municípios</span></div><button class="secondary" data-go="ocorrencias">Ver todas →</button></div><p class="muted" id="recent-subtitle">Ocorrências do seu município</p><div class="issue-list" id="recent-list"><div class="empty">Ainda não há relatos. Seja a primeira pessoa a registrar uma ocorrência.</div></div></section>
+    <section class="panel quick-panel"><div class="panel-head"><div><h2>Acesse rapidamente</h2><span class="muted">O que você quer fazer hoje?</span></div></div><div class="quick-grid">
+      <button class="quick quick-register" data-go="registrar"><span class="quick-icon">⚠️</span><span><b>Denunciar ocorrência</b><small>Ajude a cuidar da cidade</small></span></button>
+      <button class="quick quick-guide" data-go="guia"><span class="quick-icon">🍃</span><span><b>Guia ambiental</b><small>Dicas para o dia a dia</small></span></button>
+    </div><p class="quick-quote">“Juntos por uma cidade melhor!” 🌱</p></section>
+  </div>
+  <div class="section-title"><div><h2>Inspire-se para cuidar do planeta</h2><p>Natureza, reciclagem e energia limpa.</p></div></div>
+    <div class="photo" style="background-image:url('https://images.unsplash.com/photo-1497250681960-ef046c08a56e?auto=format&fit=crop&w=500&q=80')"><span>Plante mais verde</span></div>
+    <div class="photo" style="background-image:url('https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=500&q=80')"><span>Recicle corretamente</span></div>
+  </div>
+</section>
+<section class="view" id="view-registrar">
+  <div class="section-title" style="margin-top:0"><div><div class="eyebrow">Faça sua parte</div><h2 style="font-size:25px;margin-top:5px">Registrar ocorrência</h2><p>Ajude a identificar problemas ambientais na sua região.</p></div></div>
+  <div class="notice">Descreva o problema ambiental com clareza e informe o local aproximado. O registro é enviado ao banco de dados do EcoCidade quando a conexão com o Firebase está ativa. Isso não significa que a ocorrência foi encaminhada oficialmente à prefeitura ou a um órgão de fiscalização.</div>
+  <section class="panel"><form id="report-form" class="form-grid">
+    <div class="field"><label for="report-municipality">Município da ocorrência *</label><select id="report-municipality" required><option value="">Carregando municípios…</option></select></div>
+    <div class="field"><label for="category">Tipo de problema *</label><select id="category" required><option value="">Selecione uma categoria</option><option>Descarte irregular de lixo</option><option>Queimadas ou fumaça</option><option>Desperdício de água</option><option>Poluição de rio ou córrego</option><option>Esgoto ou saneamento</option><option>Falta de árvores ou área verde</option><option>Poluição do ar</option><option>Outro problema ambiental</option></select></div>
+    <div class="field"><label for="place">Local aproximado</label><input id="place" maxlength="120" placeholder="Ex.: rua, bairro ou ponto de referência"></div>
+    <div class="field full"><label for="description">Descrição do problema *</label><textarea id="description" maxlength="1000" required placeholder="Conte o que aconteceu, quando percebeu e outros detalhes importantes..."></textarea><small class="muted">Não se coloque em risco para registrar uma ocorrência.</small></div>
+    <div class="field full"><label>Localização no mapa (opcional)</label><div style="display:flex;gap:9px;flex-wrap:wrap"><button class="secondary" type="button" id="get-location">📍 Usar minha localização</button><button class="secondary" type="button" id="clear-location">Limpar localização</button></div><input id="coordinates" readonly placeholder="Nenhuma localização selecionada"><input type="hidden" id="latitude"><input type="hidden" id="longitude"></div>
+    <div class="field full"><label for="photo">Foto (opcional)</label><input type="file" id="photo" accept="image/*"><small class="muted">A foto escolhida fica salva localmente no navegador; prefira imagens pequenas.</small><img id="photo-preview" alt="Prévia da foto" style="display:none;max-width:220px;max-height:160px;border-radius:12px"></div>
+    <div class="field full" style="display:flex;flex-direction:row;gap:9px;flex-wrap:wrap"><button class="primary" type="submit">Salvar relato ✓</button><button class="secondary" type="reset">Limpar formulário</button></div>
+    <p class="muted field full" id="form-message" aria-live="polite"></p>
+  </form></section>
+</section>
+<section class="view" id="view-ocorrencias">
+  <div class="section-title" style="margin-top:0"><div><div class="eyebrow">Acompanhe sua comunidade</div><h2 style="font-size:25px;margin-top:5px">Ocorrências registradas</h2><p>Acompanhe relatos compartilhados no Firestore.</p></div><button class="secondary" id="export-reports">Exportar dados</button></div>
+  <div class="notice">Os relatos compartilhados ficam no Firestore. Relatos antigos locais podem permanecer neste dispositivo.</div><div id="report-list"></div>
+  <button class="secondary" id="clear-reports" type="button">Apagar todos os relatos locais</button>
+</section>
+<section class="view" id="view-mapa">
+  <div class="section-title" style="margin-top:0"><div><div class="eyebrow">Veja o que acontece ao seu redor</div><h2 style="font-size:25px;margin-top:5px">Mapa ambiental</h2><p>Mapa de ocorrências e painel de monitoramento ambiental.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" id="locate-me">📍 Usar minha localização</button><button class="secondary" id="refresh-map">↻ Atualizar</button></div></div>
+  <div class="notice">O mapa principal apresenta relatos comunitários. Logo abaixo, você encontra no mesmo painel o monitoramento de queimadas por município, qualidade do ar e recursos hídricos. Os portais oficiais são fontes externas; as medições ainda não são importadas automaticamente para as camadas do mapa.</div>
+<section class="panel" id="integrated-fire-monitor" style="margin:0 0 16px">
+  <div class="panel-head"><div><h2>🔥 Monitoramento de queimadas por município</h2><p class="muted">Escolha o município e o período para preparar a consulta oficial do INPE.</p></div><span class="tag red">Fonte: INPE</span></div>
+  <div class="panel">
+    <div class="form-grid">
+      <div class="field"><label for="monitor-state">Estado</label><select id="monitor-state"><option value="MA" selected>Maranhão (MA)</option><option value="ALL">Todos os estados</option></select></div>
+      <div class="field"><label for="monitor-city">Município</label><select id="monitor-city"><option value="">Carregando municípios…</option></select></div>
+      <div class="field"><label for="monitor-start">Data inicial</label><input id="monitor-start" type="date"></div>
+      <div class="field"><label for="monitor-end">Data final</label><input id="monitor-end" type="date"></div>
+    </div>
+    <div class="notice" style="margin-top:16px">O mapa oficial de focos do INPE está incorporado abaixo nesta página. Os dados são fornecidos pelo INPE; o portal pode bloquear a incorporação em alguns navegadores. Foco de calor é uma detecção por satélite e não confirma, sozinho, um incêndio.</div>
+    <div class="panel" style="padding:0;overflow:hidden;margin:14px 0">
+      <div class="panel-head" style="padding:14px 16px;margin:0"><div><h2>🔥 Mapa oficial de queimadas — INPE</h2><p class="muted">Visualização incorporada ao EcoCidade Inteligente</p></div><a class="secondary" href="https://data.inpe.br/queimadas/bdqueimadas/" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Abrir em tela externa ↗</a></div>
+      <div style="height: min(72vh,680px);min-height:380px;background:#edf5ee"><iframe title="Mapa oficial de focos de queimadas do INPE" src="https://data.inpe.br/queimadas/bdqueimadas/" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" style="display:block;width:100%;height:100%;border:0" allowfullscreen></iframe></div>
+      <p class="muted" style="padding:0 16px 12px">Se o mapa não carregar aqui, use “Abrir em tela externa”. A incorporação depende das permissões do portal oficial.</p>
+    </div>
+    <div class="accessibility-controls"><button class="primary" id="open-inpe-query" type="button">Consultar no INPE ↗</button><button class="secondary" id="save-monitor-city" type="button">Definir município do painel</button></div>
+    <p class="muted" id="monitor-message" role="status" style="margin-top:12px">Carregando a lista oficial de municípios do IBGE…</p>
+    <div class="panel" style="margin-top:16px;background:#f8fcf9;box-shadow:none"><div class="panel-head"><h2>Município selecionado</h2><span class="tag green" id="selected-city-state">Maranhão</span></div><div id="selected-city-summary">Escolha um município para preparar a consulta.</div><p class="muted">Fontes: <a href="https://www.inpe.br/queimadas/bdqueimadas/" target="_blank" rel="noopener">BDQueimadas / INPE</a> · <a href="https://servicodados.ibge.gov.br/api/v1/localidades/estados/MA/municipios" target="_blank" rel="noopener">Lista de municípios / IBGE</a></p></div>
+  </div>
+</section>
+  <div class="occurrence-map-layout">
+    <section class="panel occurrence-map-panel"><div class="panel-head"><div><h2>Ocorrências no mapa</h2><span class="muted">Localização dos relatos enviados pela comunidade</span></div></div><div class="mapmock" style="height:470px"><div id="full-map"></div></div><div class="legend"><span><i class="legend-dot" style="background:#df9a27"></i>Pendente</span><span><i class="legend-dot" style="background:#1685e8"></i>Em andamento</span><span><i class="legend-dot" style="background:#087f5b"></i>Resolvida</span></div><p id="map-message" class="muted">Toque em “Usar minha localização” para centralizar o mapa e procurar ocorrências num raio de 10 km.</p><div id="nearby-list" class="issue-list"></div></section>
+    <aside class="panel municipality-occurrences-panel"><div class="panel-head"><div><h2>Ocorrências por município</h2><span class="muted">Resumo atualizado em tempo real</span></div></div><div id="municipality-occurrence-list"><div class="empty">Carregando ocorrências…</div></div></aside>
+  </div>
+  <div class="section-title"><div><div class="eyebrow">Monitoramento integrado</div><h2>Indicadores ambientais</h2><p>Consulte queimadas, qualidade do ar e recursos hídricos no mesmo lugar.</p></div></div>
+  <section class="panel" id="sema-live-panel" style="margin-bottom:16px">
+    <div class="panel-head"><div><h2>🛰️ Monitoramento oficial — Maranhão</h2><p class="muted">Acesse os canais oficiais da SEMA-MA e os focos de calor do INPE.</p></div><span class="tag red">Fontes oficiais</span></div>
+    <div class="quick-grid" style="margin-top:12px">
+      <a class="quick" href="https://sima.sema.ma.gov.br/Publish/index_SIMA.html" target="_blank" rel="noopener" style="text-decoration:none"><span class="quick-icon">🌿</span><span><b>SIMA — SEMA Maranhão</b><small>Sistema de Monitoramento Ambiental</small></span></a>
+      <a class="quick" href="https://sema.ma.gov.br/" target="_blank" rel="noopener" style="text-decoration:none"><span class="quick-icon">🏛️</span><span><b>Portal oficial da SEMA-MA</b><small>Boletins e comunicados ambientais</small></span></a>
+      <a class="quick" href="https://data.inpe.br/queimadas/bdqueimadas/" target="_blank" rel="noopener" style="text-decoration:none"><span class="quick-icon">🔥</span><span><b>INPE — focos de calor</b><small>Dados de satélite com atualização frequente</small></span></a>
+      <a class="quick" href="https://data.inpe.br/queimadas/portal/dados-abertos/" target="_blank" rel="noopener" style="text-decoration:none"><span class="quick-icon">📡</span><span><b>INPE — dados abertos</b><small>Arquivos de focos quase em tempo real</small></span></a>
+    </div>
+    <p class="muted" style="margin-top:12px">Os dados oficiais são consultados diretamente nas plataformas de origem. Esta versão ainda não consegue importar automaticamente as atualizações da SEMA para dentro do EcoCidade, pois não foi confirmada uma API/feed público compatível. Os dados de focos do INPE são atualizados em intervalos de cerca de 10 minutos após controle automático de qualidade.</p>
+  </section>
+  <div class="guide-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch">
+    <article class="feature"><div class="feature-body"><div style="font-size:30px">🔥</div><h3>Queimadas</h3><p>Focos de calor detectados por satélite. Uma detecção não confirma, sozinha, um incêndio.</p><a class="primary" href="https://data.inpe.br/queimadas/bdqueimadas/" target="_blank" rel="noopener">Abrir mapa do INPE ↗</a><p style="margin-top:12px"><a href="https://data.inpe.br/queimadas/situacao_atual/" target="_blank" rel="noopener">Ver situação atual</a></p><span class="tag red">Fonte: INPE</span></div></article>
+    <article class="feature"><div class="feature-body"><div style="font-size:30px">🌫️</div><h3>Poluição do ar</h3><p>Consulte informações e iniciativas oficiais de monitoramento da qualidade do ar no Brasil.</p><a class="primary" href="https://www.gov.br/mma/pt-br/assuntos/qualidade-ambiental" target="_blank" rel="noopener">Consultar qualidade ambiental ↗</a><p style="margin-top:12px"><a href="https://brasil.mapbiomas.org/" target="_blank" rel="noopener">Ver dados ambientais do MapBiomas</a></p><span class="tag blue">Fontes de consulta</span></div></article>
+    <article class="feature"><div class="feature-body"><div style="font-size:30px">💧</div><h3>Poluição da água</h3><p>Consulte dados e informações sobre recursos hídricos e qualidade das águas no Brasil.</p><a class="primary" href="https://www.gov.br/ana/pt-br" target="_blank" rel="noopener">Abrir portal da ANA ↗</a><p style="margin-top:12px"><a href="https://www.snirh.gov.br/" target="_blank" rel="noopener">Sistema Nacional de Recursos Hídricos</a></p><span class="tag blue">Fonte: ANA / SNIRH</span></div></article>
+  </div>
+  <div class="notice" style="margin-top:16px">Importante: os links levam a portais externos de consulta. O EcoCidade Inteligente ainda não recebe automaticamente medições de qualidade do ar ou da água, nem exibe os focos do INPE como marcadores no mapa principal.</div>
+</section>
+<section class="view" id="view-guia">
+  <div class="section-title" style="margin-top:0"><div><div class="eyebrow">Aprenda e compartilhe</div><h2 style="font-size:25px;margin-top:5px">Guia sustentável</h2><p>Pequenas escolhas que ajudam a construir um futuro melhor.</p></div></div>
+  <div id="public-content-guia" class="guide-grid" aria-live="polite"></div>
+  <div class="guide-grid">
+    <article class="feature"><div class="feature-img" style="background-image:url('https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=700&q=80')"></div><div class="feature-body"><h3>♻️ Reciclagem consciente</h3><p>Separe os resíduos conforme as regras da coleta local. Mantenha embalagens recicláveis limpas e secas quando indicado.</p></div></article>
+    <article class="feature"><div class="feature-img" style="background-image:url('https://images.unsplash.com/photo-1497250681960-ef046c08a56e?auto=format&fit=crop&w=700&q=80')"></div><div class="feature-body"><h3>🌿 Mais árvores e áreas verdes</h3><p>Cuide das plantas, valorize as áreas verdes e procure orientação para escolher espécies adequadas à região.</p></div></article>
+    <article class="feature"><div class="feature-img" style="background-image:url('https://images.unsplash.com/photo-1473341304170-971decb5ac1e?auto=format&fit=crop&w=700&q=80')"></div><div class="feature-body"><h3>⚡ Energia limpa</h3><p>Apague luzes desnecessárias, aproveite a iluminação natural e conheça as fontes renováveis de energia.</p></div></article>
+    <article class="feature"><div class="feature-img" style="background-image:url('https://images.unsplash.com/photo-1437482078695-73f5ca6c96e2?auto=format&fit=crop&w=700&q=80')"></div><div class="feature-body"><h3>💧 Economize água</h3><p>Feche torneiras, evite desperdício e comunique vazamentos aos responsáveis pelo serviço.</p></div></article>
+    <article class="feature"><div class="feature-img" style="background-image:url('https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=700&q=80')"></div><div class="feature-body"><h3>🔥 Prevenção de queimadas</h3><p>Não coloque fogo em lixo ou vegetação. Em situações perigosas, afaste-se e procure as autoridades competentes.</p></div></article>
+    <article class="feature"><div class="feature-img" style="background-image:url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=700&q=80')"></div><div class="feature-body"><h3>🚲 Mobilidade sustentável</h3><p>Quando for seguro e viável, caminhe, pedale ou compartilhe deslocamentos para reduzir impactos ambientais.</p></div></article>
+  </div>
+</section>
+<section class="view" id="view-admin">
+  <div class="section-title" style="margin-top:0"><div><div class="eyebrow">Gestão da comunidade</div><h2 style="font-size:25px;margin-top:5px">Painel administrativo</h2><p>O novo painel foi integrado nesta área do site.</p></div><a class="secondary" href="./admin.html" target="_blank" rel="noopener" style="text-decoration:none;padding:10px 14px;border-radius:10px">Abrir em nova aba ↗</a></div>
+  <div class="panel" style="padding:0;overflow:hidden;border-radius:16px">
+    <iframe title="Novo painel administrativo EcoCidade Inteligente" src="./admin.html" loading="lazy" style="display:block;width:100%;height:calc(100vh - 150px);min-height:760px;border:0;background:#f0f6f2"></iframe>
+  </div>
+</section>
+<section class="view" id="view-perfil">
+  <div class="section-title" style="margin-top:0"><div><div class="eyebrow">Sua participação importa</div><h2 style="font-size:25px;margin-top:5px">Meu perfil</h2><p>Seu perfil fica associado à sua conta para você acessá-lo em outros dispositivos.</p></div></div>
+  <section class="panel" style="margin-bottom:16px" aria-labelledby="visitor-account-title">
+    <div class="panel-head"><div><h2 id="visitor-account-title">👤 Conta da comunidade</h2><span class="muted">Crie sua conta ou entre para vincular seus relatos.</span></div></div>
+    <form id="profile-auth-form" class="form-grid">
+      <div class="field"><label for="visitor-name">Nome completo (para cadastro)</label><input id="visitor-name" maxlength="80" autocomplete="name" placeholder="Seu nome"></div>
+      <div class="field"><label for="visitor-city">Cidade ou comunidade (para cadastro)</label><input id="visitor-city" maxlength="100" placeholder="Sua cidade ou comunidade"></div>
+      <div class="field"><label for="visitor-email">E-mail</label><input id="visitor-email" type="email" autocomplete="email" required placeholder="voce@email.com"></div>
+      <div class="field"><label for="visitor-password">Senha (mínimo 8 caracteres)</label><input id="visitor-password" type="password" minlength="8" autocomplete="current-password" required placeholder="Sua senha"></div>
+      <div class="field full" style="display:flex;flex-direction:row;flex-wrap:wrap;gap:8px">
+        <button class="primary" type="submit" id="visitor-register">Criar conta</button>
+        <button class="secondary" type="button" id="visitor-login">Entrar</button>
+        <button class="secondary" type="button" id="visitor-reset">Esqueci a senha</button>
+        <button class="secondary" type="button" id="visitor-logout" hidden>Sair da conta</button>
+      </div>
+      <p id="visitor-auth-message" class="muted field full" aria-live="polite">Crie sua conta e confirme o e-mail para registrar ocorrências vinculadas ao seu perfil.</p>
+    </form>
+  </section>
+  <section class="panel"><p class="muted">Informe seu nome e a cidade ou comunidade onde você mora. Entre com uma conta e confirme o e-mail para sincronizar seus dados.</p><form id="profile-form" class="form-grid"><div class="field"><label for="profile-name">Seu nome</label><input id="profile-name" maxlength="80" required placeholder="Como podemos chamar você?"></div><div class="field"><label for="profile-city">Cidade ou comunidade</label><input id="profile-city" maxlength="100" required placeholder="Sua cidade ou comunidade"></div><div class="field full"><button class="primary" type="submit" id="profile-save">Salvar perfil</button><span id="profile-message" class="muted" aria-live="polite">Entre com sua conta para salvar seu perfil na nuvem.</span></div></form></section>
+<section class="panel accessibility-panel" style="margin-top:16px"><h3>♿ Acessibilidade</h3><p class="muted">Personalize a leitura neste dispositivo.</p><div class="accessibility-controls"><button class="secondary" id="font-increase" type="button">Aumentar texto A+</button><button class="secondary" id="font-reset" type="button">Texto padrão</button><button class="secondary" id="contrast-toggle" type="button" aria-pressed="false">Alto contraste</button></div><p id="accessibility-message" class="muted" aria-live="polite">Preferências salvas neste navegador.</p></section>
+</section>
+<footer class="footer">EcoCidade Inteligente · Tecnologia que cuida do planeta 🌱<br>Protótipo comunitário — os dados são locais e as imagens são ilustrativas.</footer>
+</main>
+</div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script>
+
+/* Firebase: configuração web do projeto EcoCidade Inteligente. */
+const firebaseConfig = {
+  apiKey: "AIzaSyDj1fO_h4KsbL9wz2qtH7PRdDClzGc8hKw",
+  authDomain: "ecocidade-inteligente.firebaseapp.com",
+  projectId: "ecocidade-inteligente",
+  storageBucket: "ecocidade-inteligente.firebasestorage.app",
+  messagingSenderId: "882034469996",
+  appId: "1:882034469996:web:112364d77c247fa329bc49",
+  measurementId: "G-KXQZCP657Y"
+};
+let firebaseApp=null, firebaseAuth=null, firestoreDb=null, firebaseStorage=null, authUser=null, isAdmin=false, profilePhotoURL='';
+const authForm=document.getElementById('auth-form'),authMessage=document.getElementById('auth-message');
+const authSubmit=document.getElementById('auth-submit'),authSignout=document.getElementById('auth-signout');
+function authStatus(message,isError=false){if(authMessage){authMessage.textContent=message;authMessage.style.color=isError?'#b42318':''}}
+function updateAuthUI(user,admin=false){
+ authUser=user||null;isAdmin=!!admin;
+ authSubmit.textContent=authUser?(isAdmin?'Administrador conectado':'Conta conectada — sem acesso administrativo'):'Entrar como administrador';authSubmit.disabled=!!authUser;authSignout.hidden=!authUser;document.getElementById('admin-login-panel').hidden=!!isAdmin;document.getElementById('admin-notice').textContent=isAdmin?'Acesso administrativo autorizado.':'Entre com a conta administrativa autorizada abaixo.';
+ document.getElementById('auth-email').disabled=!!authUser;document.getElementById('auth-password').disabled=!!authUser;
+ // O painel administrativo agora é uma página separada (admin.html).
+ if(!isAdmin&&document.getElementById('view-admin')?.classList.contains('active'))go('inicio');
+ if(authUser)authStatus('Conta conectada: '+authUser.email+(isAdmin?' · acesso administrativo.':'.'));
+}
+async function syncRemoteProfile(user){
+ if(!firestoreDb||!user||!user.emailVerified)return;
+ const name=(document.getElementById('profile-name')?.value||profile.name||'').trim(),city=(document.getElementById('profile-city')?.value||profile.city||'').trim();
+ if(!name||!city)return;
+ await firestoreDb.collection('perfis').doc(user.uid).set({nome:name,cidade:city,email:user.email||'',fotoURL:profilePhotoURL||'',atualizadoEm:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+}
+async function refreshAdminClaim(user){if(!user)return false;try{await user.reload();return (user.email||'').toLowerCase()==='expeditomar28@gmail.com'&&user.emailVerified===true}catch(e){console.warn('Não foi possível verificar a conta administrativa.',e);return false}}
+async function initFirebase(){
+ if(!window.firebase){authStatus('Não foi possível carregar o Firebase. Verifique sua conexão.',true);return}
+ try{
+  firebaseApp=window.firebase.apps.length?window.firebase.app():window.firebase.initializeApp(firebaseConfig);
+  firebaseAuth=window.firebase.auth();firestoreDb=window.firebase.firestore();firebaseStorage=window.firebase.storage();
+  firebaseAuth.onAuthStateChanged(async user=>{
+   const admin=await refreshAdminClaim(user);updateAuthUI(user,admin);
+   if(user){try{await loadRemoteProfile(user);if(user.emailVerified)await syncRemoteProfile(user)}catch(e){console.warn('Perfil ainda não sincronizado:',e)}}
+   showMunicipalityOnboarding();
+   await loadCloudReports();
+   startPublicContentListener();
+  });
+  authStatus('Firebase conectado. A área administrativa exige a conta autorizada.');
+ }catch(err){console.error(err);authStatus('Não foi possível conectar ao Firebase. Confira a configuração do projeto.',true)}
+}
+authForm?.addEventListener('submit',async e=>{
+ e.preventDefault();if(!firebaseAuth){authStatus('O Firebase ainda não está disponível. Atualize a página.',true);return}
+ const email=document.getElementById('auth-email').value.trim(),password=document.getElementById('auth-password').value;
+ authSubmit.disabled=true;authStatus('Verificando acesso administrativo…');
+ try{const credential=await firebaseAuth.signInWithEmailAndPassword(email,password);await credential.user.reload();if((credential.user.email||'').toLowerCase()!=='expeditomar28@gmail.com'||!credential.user.emailVerified){await firebaseAuth.signOut();authStatus('Acesso restrito ao administrador expeditomar28@gmail.com. Confirme também o endereço de e-mail no Firebase.',true);return}authStatus('Login realizado. Se esta não for a conta administrativa autorizada, o acesso administrativo permanecerá bloqueado.')}
+ catch(err){authStatus(authErrorMessage(err),true)}
+ finally{authSubmit.disabled=!!authUser}
+});
+function authErrorMessage(err){
+ const messages={'auth/invalid-email':'O e-mail informado não é válido.','auth/user-not-found':'Não encontramos uma conta com esse e-mail.','auth/wrong-password':'Senha incorreta.','auth/invalid-credential':'E-mail ou senha incorretos.','auth/email-already-in-use':'Este e-mail já está cadastrado.','auth/weak-password':'Use uma senha mais forte, com pelo menos 8 caracteres.','auth/operation-not-allowed':'Ative E-mail/senha em Firebase Authentication → Método de login.','auth/network-request-failed':'Falha de conexão. Verifique sua internet.'};
+ return messages[err?.code]||err?.message||'Não foi possível concluir a autenticação.';
+}
+authSignout?.addEventListener('click',async()=>{if(!firebaseAuth)return;authSignout.disabled=true;try{await firebaseAuth.signOut();authStatus('Você saiu da sua conta.');profilePhotoURL='';}catch(e){authStatus(authErrorMessage(e),true)}finally{authSignout.disabled=false}});
+const visitorAuthMessage=document.getElementById('visitor-auth-message');
+function updateVisitorAuthUI(user){const logout=document.getElementById('visitor-logout');if(logout)logout.hidden=!user;const btn=document.getElementById('visitor-register');if(btn)btn.disabled=!!user;if(user&&visitorAuthMessage)visitorAuthMessage.textContent='Conta conectada: '+user.email+'. Seus novos relatos serão vinculados a esta conta.'}
+document.getElementById('profile-auth-form')?.addEventListener('submit',async e=>{e.preventDefault();if(!firebaseAuth){visitorAuthMessage.textContent='Firebase indisponível. Tente novamente.';return}const email=document.getElementById('visitor-email').value.trim(),password=document.getElementById('visitor-password').value,name=document.getElementById('visitor-name').value.trim(),city=document.getElementById('visitor-city').value.trim();if(!name||!city){visitorAuthMessage.textContent='Preencha nome e cidade/comunidade para criar sua conta.';return}const btn=document.getElementById('visitor-register');btn.disabled=true;try{const c=await firebaseAuth.createUserWithEmailAndPassword(email,password);await c.user.sendEmailVerification();profile={name,city};localStorage.setItem(PROFILE,JSON.stringify(profile));document.getElementById('profile-name').value=name;document.getElementById('profile-city').value=city;await firebaseAuth.signOut();visitorAuthMessage.textContent='Conta criada! Enviamos um link de verificação para '+email+'. Confirme o e-mail e depois clique em Entrar.'}catch(err){visitorAuthMessage.textContent=authErrorMessage(err)}finally{btn.disabled=false}});
+document.getElementById('visitor-login')?.addEventListener('click',async()=>{if(!firebaseAuth)return;const email=document.getElementById('visitor-email').value.trim(),password=document.getElementById('visitor-password').value;if(!email||!password){visitorAuthMessage.textContent='Preencha e-mail e senha para entrar.';return}try{const c=await firebaseAuth.signInWithEmailAndPassword(email,password);await c.user.reload();if(!c.user.emailVerified){await c.user.sendEmailVerification();await firebaseAuth.signOut();visitorAuthMessage.textContent='Confirme seu e-mail pelo link enviado antes de entrar.';return}await loadRemoteProfile(c.user);updateVisitorAuthUI(c.user);visitorAuthMessage.textContent='Login realizado. Agora você pode enviar relatos vinculados à sua conta.'}catch(err){visitorAuthMessage.textContent=authErrorMessage(err)}});
+document.getElementById('visitor-logout')?.addEventListener('click',async()=>{if(firebaseAuth){await firebaseAuth.signOut();visitorAuthMessage.textContent='Você saiu da conta.';updateVisitorAuthUI(null)}});
+document.getElementById('visitor-reset')?.addEventListener('click',async()=>{if(!firebaseAuth)return;const email=document.getElementById('visitor-email').value.trim();if(!email){visitorAuthMessage.textContent='Digite seu e-mail primeiro.';return}try{await firebaseAuth.sendPasswordResetEmail(email);visitorAuthMessage.textContent='Se houver uma conta para esse endereço, você receberá um e-mail para redefinir a senha.'}catch(err){visitorAuthMessage.textContent=authErrorMessage(err)}});
+async function loadRemoteProfile(user){if(!firestoreDb||!user)return;try{const snap=await firestoreDb.collection('perfis').doc(user.uid).get();if(snap.exists){const d=snap.data();profile={name:d.nome||'',city:d.cidade||''};renderPublicContents();profilePhotoURL='';document.getElementById('profile-name').value=profile.name;document.getElementById('profile-city').value=profile.city;document.querySelector('.avatar').textContent=(profile.name||'E').charAt(0).toUpperCase()}const stats=await firestoreDb.collection('userStats').doc(user.uid).get();if(stats.exists){const cloud=stats.data(),local=loadEcoPoints();saveEcoPoints({...local,...cloud,points:Number(cloud.points)||0});renderAchievements()}renderMyReports()}catch(err){console.warn('Não foi possível carregar perfil/pontos remotos',err)}}
+
+
+initFirebase();
+
+let publicContentUnsubscribe=null,publicContentCache=[];
+function escapePublicContent(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderPublicContents(){
+ const city=(profile?.city||'').trim().toLocaleLowerCase('pt-BR');
+ const visible=publicContentCache.filter(x=>x.publicado===true&&(x.municipioId==='global'||!x.municipioId||(city&&String(x.municipioNome||'').trim().toLocaleLowerCase('pt-BR')===city)));
+ const sections={guia:[],acoes:[],conquistas:[],inicio:[]};
+ visible.forEach(x=>{if(sections[x.secao])sections[x.secao].push(x)});
+ Object.entries(sections).forEach(([section,items])=>{
+  const target=document.getElementById('public-content-'+section);if(!target)return;
+  target.innerHTML=items.map(x=>{
+   const title=escapePublicContent(x.titulo),desc=escapePublicContent(x.descricao),image=x.imagemURL&&/^https:\/\//i.test(x.imagemURL)?'<div class="feature-img" style="background-image:url(&quot;'+escapePublicContent(x.imagemURL)+'&quot;)"></div>':'';
+   const style='border-top:4px solid '+(/^#[0-9a-f]{6}$/i.test(x.cor||'')?x.cor:'#087b55')+';';
+   return '<article class="feature" style="'+style+'">'+image+'<div class="feature-body"><h3>'+title+'</h3><p>'+desc+'</p></div></article>';
+  }).join('');
+ });
+}
+function startPublicContentListener(){
+ if(!firestoreDb||publicContentUnsubscribe)return;
+ try{publicContentUnsubscribe=firestoreDb.collection('conteudosPublicos').where('publicado','==',true).onSnapshot(snap=>{publicContentCache=snap.docs.map(d=>({id:d.id,...d.data()}));renderPublicContents()},err=>console.warn('Conteúdo público indisponível; verifique as regras do Firestore.',err))}
+ catch(err){console.warn('Não foi possível iniciar a atualização do conteúdo público.',err)}
+}
+
+const ecoAccess=load('ecocidade-accessibility-v2',{largeText:false,highContrast:false});
+function applyEcoAccess(){document.body.classList.toggle('eco-large-text',!!ecoAccess.largeText);document.body.classList.toggle('eco-high-contrast',!!ecoAccess.highContrast);document.getElementById('contrast-toggle')?.setAttribute('aria-pressed',String(!!ecoAccess.highContrast))}
+document.getElementById('font-increase')?.addEventListener('click',()=>{ecoAccess.largeText=true;localStorage.setItem('ecocidade-accessibility-v2',JSON.stringify(ecoAccess));applyEcoAccess();document.getElementById('accessibility-message').textContent='Texto ampliado.'});
+document.getElementById('font-reset')?.addEventListener('click',()=>{ecoAccess.largeText=false;localStorage.setItem('ecocidade-accessibility-v2',JSON.stringify(ecoAccess));applyEcoAccess();document.getElementById('accessibility-message').textContent='Texto padrão restaurado.'});
+document.getElementById('contrast-toggle')?.addEventListener('click',()=>{ecoAccess.highContrast=!ecoAccess.highContrast;localStorage.setItem('ecocidade-accessibility-v2',JSON.stringify(ecoAccess));applyEcoAccess();document.getElementById('accessibility-message').textContent=ecoAccess.highContrast?'Alto contraste ativado.':'Alto contraste desativado.'});applyEcoAccess();
+document.getElementById('notifications-button')?.addEventListener('click',async()=>{if(!('Notification'in window)){alert('Este navegador não oferece notificações.');return}if(Notification.permission==='denied'){alert('Notificações bloqueadas nas configurações do navegador.');return}if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted')return;localStorage.setItem('ecocidade-notifications-enabled','true');new Notification('EcoCidade Inteligente',{body:'Avisos ativados neste navegador. Avisos em tempo real exigem integração adicional.'});document.getElementById('notifications-button').textContent='🔔 Ativado'});
+const ECO_POINTS_KEY='ecocidade-points-v1';
+ function loadEcoPoints(){const data=load(ECO_POINTS_KEY,{points:0,quizAwarded:false,badges:[],answeredQuestions:[]});if(!Array.isArray(data.answeredQuestions))data.answeredQuestions=[];return data}
+ function saveEcoPoints(data){localStorage.setItem(ECO_POINTS_KEY,JSON.stringify(data));if(firestoreDb&&authUser&&authUser.emailVerified){firestoreDb.collection('userStats').doc(authUser.uid).set({points:Number(data.points)||0,quizAwarded:!!data.quizAwarded,badges:Array.isArray(data.badges)?data.badges:[],answeredQuestions:Array.isArray(data.answeredQuestions)?data.answeredQuestions:[],updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(err=>console.warn('Não foi possível sincronizar pontos:',err))}}
+ function renderAchievements(){const data=loadEcoPoints();const correctCount=Array.isArray(data.answeredQuestions)?data.answeredQuestions.length:(data.quizAwarded?1:0);const badges=[{id:'first-quiz',icon:'🌱',name:'Aprendiz sustentável',desc:'Acertou seu primeiro desafio.',unlocked:correctCount>=1},{id:'quiz-5',icon:'🌿',name:'Guardião da natureza',desc:'Acertou 5 desafios.',unlocked:correctCount>=5},{id:'quiz-10',icon:'🌳',name:'Protetor ambiental',desc:'Acertou 10 desafios.',unlocked:correctCount>=10},{id:'quiz-20',icon:'🏆',name:'Mestre EcoCidade',desc:'Acertou os 20 desafios.',unlocked:correctCount>=20},{id:'first-report',icon:'📍',name:'Olhar cidadão',desc:'Registre sua primeira ocorrência.',unlocked:reports.some(r=>r.ownerUid===authUser?.uid)},{id:'community',icon:'🤝',name:'Voz da comunidade',desc:'Conheça e participe das ações comunitárias.',unlocked:interests.length>0}];document.getElementById('eco-points-total').textContent=data.points;document.getElementById('eco-badges-count').textContent=badges.filter(b=>b.unlocked).length;const progress=document.getElementById('eco-challenge-progress');if(progress)progress.textContent=correctCount+' de 20 desafios respondidos corretamente. Próxima medalha: '+(correctCount<5?'5 acertos':correctCount<10?'10 acertos':correctCount<20?'20 acertos':'todas desbloqueadas!');document.getElementById('eco-achievements').innerHTML=badges.map(b=>'<article class="achievement-card '+(b.unlocked?'':'locked')+'"><span class="achievement-icon">'+b.icon+'</span><div><strong>'+b.name+(b.unlocked?' ✓':' 🔒')+'</strong><p>'+b.desc+'</p></div></article>').join('')}
+ const ecoQuizQuestions=[
+ {q:'Qual é a forma correta de descartar óleo de cozinha usado?',a:['Jogar na pia','Guardar em recipiente fechado e levar a um ponto de coleta','Derramar no solo'],correct:1,why:'O óleo pode contaminar a água e o solo. Guarde-o em uma garrafa fechada e procure um ponto de coleta.'},
+ {q:'O que ajuda a economizar água em casa?',a:['Deixar a torneira aberta ao escovar os dentes','Consertar vazamentos e fechar a torneira quando não usar','Lavar a calçada diariamente com mangueira'],correct:1,why:'Fechar a torneira e consertar vazamentos evita desperdício de água potável.'},
+ {q:'Qual atitude ajuda na reciclagem?',a:['Misturar todo o lixo','Separar os recicláveis e manter embalagens limpas quando possível','Jogar pilhas no lixo comum'],correct:1,why:'Separar corretamente os materiais facilita a coleta seletiva. Pilhas precisam de pontos de coleta específicos.'},
+ {q:'Onde devemos descartar pilhas e baterias usadas?',a:['Em pontos de coleta específicos','Em rios ou terrenos','Em qualquer lixeira, sem cuidado'],correct:0,why:'Pilhas e baterias devem ser levadas a pontos de coleta adequados.'},
+ {q:'Qual opção costuma produzir menos lixo descartável?',a:['Usar copos descartáveis todos os dias','Preferir garrafa e sacola reutilizáveis','Comprar produtos com embalagens desnecessárias'],correct:1,why:'Itens reutilizáveis ajudam a reduzir a quantidade de resíduos gerados.'},
+ {q:'O que fazer ao ver uma queimada perigosa?',a:['Aproximar-se para filmar','Tentar apagar um grande incêndio sozinho','Manter distância e avisar os serviços responsáveis'],correct:2,why:'Mantenha-se em segurança e avise as autoridades ou os bombeiros.'},
+ {q:'Qual fonte de energia é renovável?',a:['Energia solar','Carvão mineral','Petróleo'],correct:0,why:'A energia solar vem da luz do Sol, uma fonte renovável.'},
+ {q:'Como ajudar a proteger rios e córregos?',a:['Jogar óleo e lixo na água','Descartar resíduos corretamente e não poluir','Lavar embalagens dentro do rio'],correct:1,why:'O descarte correto evita que resíduos e poluentes cheguem aos cursos d’água.'},
+ {q:'Qual é uma boa prática para economizar energia?',a:['Deixar luzes acesas em cômodos vazios','Manter aparelhos ligados sem necessidade','Apagar luzes e desligar aparelhos quando possível'],correct:2,why:'Evitar o uso desnecessário de luzes e aparelhos reduz o consumo de energia.'},
+ {q:'Antes de plantar uma árvore na calçada, o ideal é...',a:['Escolher qualquer espécie sem verificar o espaço','Verificar as regras locais e escolher espécie adequada','Plantar perto da fiação elétrica sem orientação'],correct:1,why:'A espécie e o local devem ser adequados para evitar danos à calçada, tubulações e fiação.'}
+,
+ {q:'Qual é a melhor atitude para reduzir o consumo de plástico?',a:['Usar descartáveis em todas as refeições','Levar sacola reutilizável e evitar embalagens desnecessárias','Queimar embalagens plásticas'],correct:1,why:'Reduzir o consumo na origem evita resíduos e impactos ambientais.'},
+ {q:'O que significa reutilizar um material?',a:['Usá-lo novamente para a mesma ou outra finalidade','Jogar fora imediatamente','Misturá-lo com restos de comida'],correct:0,why:'Reutilizar prolonga a vida útil dos objetos e reduz a geração de resíduos.'},
+ {q:'Como economizar energia ao usar o ar-condicionado?',a:['Deixar portas e janelas abertas','Usar temperatura moderada e manter o ambiente fechado','Ligar com portas abertas'],correct:1,why:'O uso adequado do aparelho reduz o consumo de eletricidade.'},
+ {q:'Qual é uma forma responsável de cuidar dos animais silvestres?',a:['Retirá-los da natureza como animais de estimação','Alimentá-los com qualquer comida','Respeitar seu habitat e acionar órgãos ambientais em caso de risco'],correct:2,why:'Animais silvestres devem permanecer em seus habitats e receber atendimento especializado quando necessário.'},
+ {q:'Por que não devemos jogar lixo nas ruas?',a:['Porque pode entupir bueiros e chegar a rios','Porque o lixo desaparece sozinho','Porque só prejudica a aparência'],correct:0,why:'Resíduos nas ruas podem causar alagamentos e poluir cursos d’água.'},
+ {q:'O que fazer com medicamentos vencidos?',a:['Jogar no vaso sanitário','Levar a pontos de coleta em farmácias ou serviços habilitados','Descartar em terrenos'],correct:1,why:'Medicamentos exigem descarte específico para evitar contaminação.'},
+ {q:'Qual prática ajuda a proteger o solo?',a:['Descartar óleo e produtos químicos no chão','Queimar lixo doméstico','Destinar corretamente resíduos e produtos perigosos'],correct:2,why:'O descarte correto evita contaminação do solo e da água.'},
+ {q:'Qual atitude ajuda a preservar a biodiversidade?',a:['Proteger áreas naturais e espécies nativas','Capturar animais silvestres','Desmatar margens de rios'],correct:0,why:'A conservação dos habitats é essencial para a biodiversidade.'},
+ {q:'O que é compostagem?',a:['Transformar resíduos orgânicos em composto','Misturar pilhas com alimentos','Queimar folhas e restos de comida'],correct:0,why:'A compostagem transforma resíduos orgânicos em adubo.'},
+ {q:'Como reduzir o desperdício de alimentos?',a:['Comprar mais do que será consumido','Planejar compras e aproveitar os alimentos com segurança','Guardar alimentos sem refrigeração quando necessária'],correct:1,why:'Planejar refeições e armazenar corretamente ajuda a evitar desperdício.'} ];
+ let ecoQuizCurrent=null,ecoQuizAnswered=false,ecoQuizDeck=[];
+ function nextEcoQuiz(){if(!ecoQuizDeck.length)ecoQuizDeck=ecoQuizQuestions.map((_,i)=>i);const pick=Math.floor(Math.random()*ecoQuizDeck.length);ecoQuizCurrent=ecoQuizDeck.splice(pick,1)[0];ecoQuizAnswered=false;const item=ecoQuizQuestions[ecoQuizCurrent];document.getElementById('quiz-question').textContent=item.q;document.getElementById('quiz-progress').textContent='Desafio '+(ecoQuizQuestions.length-ecoQuizDeck.length)+' de '+ecoQuizQuestions.length;const options=document.getElementById('quiz-options');options.innerHTML=item.a.map((answer,i)=>'<button class="secondary quiz-option" type="button" data-answer="'+i+'">'+String.fromCharCode(65+i)+'. '+answer+'</button>').join('');document.getElementById('quiz-feedback').textContent='Escolha uma resposta. Cada acerto vale +1 ponto.';document.getElementById('quiz-feedback').style.color='';document.getElementById('quiz-next').hidden=true;options.querySelectorAll('.quiz-option').forEach(b=>b.addEventListener('click',()=>answerEcoQuiz(Number(b.dataset.answer))))}
+ function answerEcoQuiz(answer){if(ecoQuizAnswered)return;const item=ecoQuizQuestions[ecoQuizCurrent],feedback=document.getElementById('quiz-feedback'),options=document.getElementById('quiz-options');ecoQuizAnswered=true;options.querySelectorAll('button').forEach(b=>b.disabled=true);if(answer===item.correct){const score=loadEcoPoints();if(!Array.isArray(score.answeredQuestions))score.answeredQuestions=[];const questionKey=String(ecoQuizCurrent);const alreadyAnswered=score.answeredQuestions.includes(questionKey);if(!alreadyAnswered){score.points+=1;score.answeredQuestions.push(questionKey)}score.quizAwarded=score.answeredQuestions.length>0;saveEcoPoints(score);feedback.textContent=(alreadyAnswered?'Resposta correta! Você já recebeu o ponto desta pergunta.':'Correto! +1 ponto.')+' '+item.why;feedback.style.color='#087f5b';renderAchievements()}else{feedback.textContent='Ainda não! A resposta correta é: '+item.a[item.correct]+'. '+item.why;feedback.style.color='#b42318'}document.getElementById('quiz-next').hidden=false}
+ document.getElementById('quiz-next')?.addEventListener('click',nextEcoQuiz);
+ // O quiz foi removido da interface pública; não inicializar elementos inexistentes.
+
+const STORE='ecocidade-reports-v2', PROFILE='ecocidade-profile-v1', INTEREST='ecocidade-interest-v1';
+let reports=load(STORE,[]), profile=load(PROFILE,{name:'',city:''}), interests=load(INTEREST,[]), maps={}, userPosition=null;
+function normalizeMunicipality(value){return String(value||'').replace(/\s*-\s*[A-Z]{2}$/i,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLocaleLowerCase('pt-BR')}
+function getCitizenReports(){const city=normalizeMunicipality(profile.city);return city?reports.filter(r=>normalizeMunicipality(r.municipio||r.municipioNome)===city):[]}
+function showMunicipalityOnboarding(){const modal=document.getElementById('municipality-onboarding');if(!modal||normalizeMunicipality(profile.city))return;modal.hidden=false;document.getElementById('municipality-onboarding-city')?.focus()}
+function saveMunicipality(value){const city=String(value||'').trim();if(!city)return false;profile={...profile,city};localStorage.setItem(PROFILE,JSON.stringify(profile));const field=document.getElementById('profile-city');if(field)field.value=city;const modal=document.getElementById('municipality-onboarding');if(modal)modal.hidden=true;render();return true}
+document.getElementById('municipality-onboarding-form')?.addEventListener('submit',async e=>{e.preventDefault();const city=document.getElementById('municipality-onboarding-city').value;if(!saveMunicipality(city))return;if(authUser?.emailVerified&&firestoreDb){try{await syncRemoteProfile(authUser)}catch(err){console.warn('Cidade salva neste navegador; sincronização pendente.',err)}}});
+function load(k,fallback){try{return JSON.parse(localStorage.getItem(k))??fallback}catch{return fallback}}
+function save(){localStorage.setItem(STORE,JSON.stringify(reports))}
+function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const labels={inicio:'Início',mapa:'Mapa ambiental',registrar:'Registrar ocorrência',ocorrencias:'Ocorrências',guia:'Guia sustentável',acoes:'Ações comunitárias',perfil:'Meu perfil',admin:'Administração',conquistas:'Pontos e conquistas'};
+function go(view){if(!labels[view])return;if(['acoes','conquistas'].includes(view)&&(!authUser||!authUser.emailVerified||!profile.name?.trim()||!profile.city?.trim())){alert('Para participar de ações e acumular pontos, crie uma conta, confirme seu e-mail e complete seu nome e cidade em Meu perfil. Os relatos públicos continuam disponíveis sem conta.');view='perfil'}document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el.id==='view-'+view));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));document.getElementById('crumb-title').textContent=labels[view];if(view==='mapa')setTimeout(()=>{initMap('full-map');maps['full-map']?.invalidateSize();renderMap()},250);if(view==='inicio')setTimeout(()=>{initMap('mini-map');maps['mini-map']?.invalidateSize();renderMap()},250);if(view==='ocorrencias')renderReports();if(view==='perfil')fillProfile();if(view==='admin')renderAdmin();window.scrollTo({top:0,behavior:'smooth'})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-view]');if(b)go(b.dataset.go||b.dataset.view)});
+function render(){const visible=getCitizenReports();document.getElementById('stat-total').textContent=visible.length;document.getElementById('stat-resolved').textContent=visible.filter(r=>r.status==='Resolvida').length;document.getElementById('stat-progress').textContent=visible.filter(r=>r.status==='Em andamento'||r.status==='Em análise').length;document.getElementById('stat-pending').textContent=visible.filter(r=>r.status==='Pendente').length;renderRecent();renderReports();renderMap()}
+function renderImpactChart(){const el=document.getElementById('impact-chart');if(!el)return;const counts={};reports.forEach(r=>{const k=r.category||'Outros';counts[k]=(counts[k]||0)+1});const entries=Object.entries(counts).sort((a,b)=>b[1]-a[1]);if(!entries.length){el.innerHTML='<p class="muted">Registre ocorrências para visualizar os indicadores por categoria.</p>';return}const max=Math.max(1,...entries.map(x=>x[1]));el.innerHTML=entries.map(([name,n])=>'<div class="impact-row"><span>'+escapeHtml(name)+'</span><div class="impact-track" role="img" aria-label="'+escapeHtml(name)+': '+n+' ocorrência(s)"><div class="impact-bar" style="width:'+(n/max*100)+'%"></div></div><strong>'+n+'</strong></div>').join('')}
+
+// O painel só opera quando o token Firebase contém a custom claim admin=true.
+async function renderAdmin(){
+ const notice=document.getElementById('admin-notice'),list=document.getElementById('admin-report-list'),users=document.getElementById('admin-user-list');
+ if(!authUser||!isAdmin){notice.textContent='Acesso restrito. Entre com a conta administrativa autorizada.';list.innerHTML='<div class="empty">Sem permissão para visualizar os dados administrativos.</div>';users.textContent='Sem permissão.';return}
+ if(!firestoreDb){notice.textContent='Não foi possível conectar ao Firestore.';return}
+ notice.textContent='Carregando dados do Firebase…';
+ try{
+  const snap=await firestoreDb.collection('ocorrencias').limit(500).get();
+  const remote=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>dateMillis(b.criadoEm)-dateMillis(a.criadoEm));
+  document.getElementById('admin-total').textContent=remote.length;
+  document.getElementById('admin-pending').textContent=remote.filter(r=>r.status==='Pendente').length;
+  document.getElementById('admin-progress').textContent=remote.filter(r=>r.status==='Em andamento'||r.status==='Em análise').length;
+  document.getElementById('admin-resolved').textContent=remote.filter(r=>r.status==='Resolvida').length;
+  const filter=document.getElementById('admin-filter').value,shown=filter?remote.filter(r=>r.status===filter):remote;
+  list.innerHTML=shown.length?shown.map(r=>'<article class="report"><div style="min-width:0;flex:1"><b>'+escapeHtml(r.categoria||r.category||r.titulo||'Outro problema ambiental')+'</b><div class="muted">'+escapeHtml(r.local||r.place||'Local não informado')+' · '+new Date(dateMillis(r.criadoEm||r.createdEm)).toLocaleString('pt-BR')+'</div><p style="margin:7px 0;font-size:12px;white-space:pre-wrap">'+escapeHtml(r.descricao||r.description||r.titulo||'')+'</p><div class="muted">ID do relato: '+escapeHtml(r.id)+'</div></div><div style="display:grid;gap:7px;min-width:145px"><select data-admin-status="'+escapeHtml(r.id)+'" aria-label="Status da ocorrência" style="padding:8px;border:1px solid var(--line);border-radius:8px">'+['Pendente','Em análise','Em andamento','Resolvida'].map(st=>'<option '+((r.status||'Pendente')===st?'selected':'')+'>'+st+'</option>').join('')+'</select><button class="secondary" type="button" data-admin-delete="'+escapeHtml(r.id)+'">Excluir ocorrência</button></div></article>').join(''):'<div class="empty">Nenhuma ocorrência encontrada com este filtro.</div>';
+  const profiles=await firestoreDb.collection('perfis').limit(300).get();users.innerHTML=profiles.empty?'<div class="empty">Ainda não há perfis cadastrados.</div>':profiles.docs.map(d=>{const p=d.data();return '<article class="report" style="align-items:center"><div style="min-width:0;flex:1"><b>'+escapeHtml(p.nome||'Nome não informado')+'</b><div class="muted">'+escapeHtml(p.cidade||'Cidade não informada')+'</div><div class="muted">'+escapeHtml(p.email||'E-mail não disponível no perfil')+'</div><small class="muted">UID: '+escapeHtml(d.id)+'</small></div></article>'}).join('');
+  notice.textContent='Dados atualizados: '+remote.length+' ocorrência(s) no Firestore.';
+ }catch(err){console.error(err);notice.textContent='Não foi possível carregar dados. Verifique as regras do Firestore.';list.innerHTML='<div class="empty">Erro: '+escapeHtml(err.message||'erro desconhecido')+'</div>';users.textContent='Não foi possível carregar os dados.'}
+}
+function dateMillis(v){if(v?.toDate)return v.toDate().getTime();const n=new Date(v||0).getTime();return Number.isFinite(n)?n:0}
+document.getElementById('admin-refresh')?.addEventListener('click',renderAdmin);
+document.getElementById('admin-filter')?.addEventListener('change',renderAdmin);
+document.getElementById('admin-report-list')?.addEventListener('change',async e=>{const id=e.target.dataset.adminStatus;if(!id||!authUser||!isAdmin||!firestoreDb)return;try{await firestoreDb.collection('ocorrencias').doc(id).update({status:e.target.value,atualizadoEm:firebase.firestore.FieldValue.serverTimestamp()});await renderAdmin();await loadCloudReports()}catch(err){alert('Não foi possível atualizar. Verifique as regras do Firestore.');renderAdmin()}});
+document.getElementById('admin-report-list')?.addEventListener('click',async e=>{const id=e.target.dataset.adminDelete;if(!id||!authUser||!isAdmin||!firestoreDb)return;if(!confirm('Excluir permanentemente esta ocorrência? Esta ação não pode ser desfeita.'))return;try{await firestoreDb.collection('ocorrencias').doc(id).delete();await renderAdmin();await loadCloudReports()}catch(err){alert('Não foi possível excluir. Verifique as regras do Firestore.')}});
+function typeIcon(t){if(/queimada/i.test(t))return '🔥';if(/água|rio|córrego|esgoto/i.test(t))return '💧';if(/árvore|verde/i.test(t))return '🌱';if(/lixo|descarte|resíduo/i.test(t))return '♻️';return '⚠️'}
+function renderRecent(){const el=document.getElementById('recent-list');if(!el)return;const city=profile.city||'seu município';const subtitle=document.getElementById('recent-subtitle');if(subtitle)subtitle.textContent='Ocorrências registradas em '+city;const list=getCitizenReports().sort((a,b)=>new Date(b.created||0)-new Date(a.created||0)).slice(0,4);el.innerHTML=list.length?list.map(r=>'<div class="issue"><div class="issue-icon">'+typeIcon(r.category)+'</div><div class="issue-info"><b>'+escapeHtml(r.category)+'</b><small>'+escapeHtml(r.municipio||r.municipioNome||'Município não informado')+' · '+escapeHtml(r.place||'Local não informado')+' · '+new Date(r.created).toLocaleDateString('pt-BR')+'</small></div><span class="tag '+(r.status==='Resolvida'?'':r.status==='Em andamento'?'blue':'')+'">'+escapeHtml(r.status)+'</span></div>').join(''):'<div class="empty">Ainda não há ocorrências registradas em '+escapeHtml(city)+'.</div>'}
+function renderMyReports(){
+ const el=document.getElementById('my-reports-list');if(!el)return;
+ if(!authUser){el.innerHTML='<p class="muted">Entre na sua conta para consultar suas ocorrências.</p>';return}
+ const mine=reports.filter(r=>r.ownerUid===authUser.uid).sort((a,b)=>new Date(b.created)-new Date(a.created));
+ if(!mine.length){el.innerHTML='<p class="muted">Ainda não há ocorrências vinculadas a esta conta. Para associar um novo relato, entre antes de enviá-lo.</p>';return}
+ el.innerHTML=mine.map(r=>'<article class="report"><div><b>'+escapeHtml(r.category||'Ocorrência ambiental')+'</b><div class="muted">'+escapeHtml(r.municipio||r.municipioNome||'Município não informado')+' · '+escapeHtml(r.place||'Local não informado')+'</div><p>'+escapeHtml(r.description||'')+'</p><span class="tag">'+escapeHtml(r.status||'Pendente')+'</span></div></article>').join('');
+}
+function canDeleteOccurrence(r){return !!r&&((!!authUser&&r.ownerUid===authUser.uid)||isAdmin||isMunicipalAdmin)}
+function renderReports(){const el=document.getElementById('report-list');const visible=getCitizenReports();if(!visible.length){el.innerHTML='<div class="panel empty">🌿<br><b>Nenhuma ocorrência registrada ainda.</b><br>Quando você salvar um relato, ele aparecerá aqui.</div>';return}el.innerHTML=[...visible].reverse().map(r=>'<article class="report"><div style="display:flex;gap:12px;min-width:0"><div class="stat-icon">'+typeIcon(r.category)+'</div><div><b>'+escapeHtml(r.category)+'</b><div class="muted">'+escapeHtml(r.place||'Local não informado')+' · '+new Date(r.created).toLocaleString('pt-BR')+'</div><p style="margin:7px 0;font-size:12px;white-space:pre-wrap">'+escapeHtml(r.description)+'</p>'+(r.photo?'<img src="'+r.photo+'" alt="Foto do relato" style="max-width:180px;max-height:130px;border-radius:10px">':'')+(r.lat&&r.lng?'<div class="muted">📍 '+Number(r.lat).toFixed(5)+', '+Number(r.lng).toFixed(5)+'</div>':'')+'</div></div><div style="display:grid;gap:7px;min-width:125px"><select aria-label="Status do relato" data-status="'+r.id+'" style="padding:7px;border-radius:8px;border:1px solid var(--line)">'+['Pendente','Em andamento','Resolvida'].map(s=>'<option '+(r.status===s?'selected':'')+'>'+s+'</option>').join('')+'</select>'+(canDeleteOccurrence(r)?'<button class="secondary" data-delete="'+r.id+'">Excluir</button>':'<span class="muted" style="font-size:11px">Somente autor ou administração</span>')+'</div></article>').join('')}
+let reportsUnsubscribe=null;
+function startLiveReports(){
+ if(!firestoreDb){console.warn('Firestore ainda não inicializado.');return}
+ if(reportsUnsubscribe)reportsUnsubscribe();
+ reportsUnsubscribe=firestoreDb.collection('ocorrencias').limit(300).onSnapshot(snap=>{
+  const cloud=snap.docs.map(d=>{const x=d.data();const created=x.criadoEm?.toDate?.().toISOString?.()||x.createdEm?.toDate?.().toISOString?.()||x.created||new Date().toISOString();return {id:d.id,category:x.categoria||x.category||x.titulo||'Outro problema ambiental',place:x.local||x.place||'',description:x.descricao||x.description||'',lat:x.latitude??x.lat??null,lng:x.longitude??x.lng??null,photo:'',status:x.status||'Pendente',created,cloud:true,ownerUid:x.ownerUid||null,municipio:x.municipio||x.municipioNome||'',municipioId:x.municipioId||''}});
+  cloud.sort((x,y)=>new Date(y.created)-new Date(x.created));
+  const local=load(STORE,[]).filter(r=>!r.cloud);
+  reports=[...cloud,...local];render();renderMap();renderMyReports();renderAchievements();
+ },err=>{console.error('Erro ao acompanhar ocorrências em tempo real:',err);const msg=document.getElementById('map-message');if(msg)msg.textContent='Não foi possível carregar as ocorrências compartilhadas. Confira as regras de leitura do Firestore.';render()});
+}
+async function loadCloudReports(){startLiveReports()}
+async function loadReportMunicipalities(){const select=document.getElementById('report-municipality');if(!select)return;try{const snap=await firestoreDb.collection('municipios').get();const list=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.nome||'').localeCompare(b.nome||'','pt-BR'));select.innerHTML='<option value="">Selecione o município</option>'+list.map(m=>'<option value="'+escapeHtml(m.id)+'">'+escapeHtml(m.nome||'Município')+' - '+escapeHtml(m.uf||'')+'</option>').join('');if(!list.length)select.innerHTML='<option value="">Nenhum município cadastrado</option>'}catch(err){console.error('Falha ao carregar municípios',err);select.innerHTML='<option value="">Não foi possível carregar municípios</option>'}}
+document.getElementById('report-form').addEventListener('submit',async e=>{
+ e.preventDefault();if(!authUser||!authUser.emailVerified){document.getElementById('form-message').textContent='Para enviar uma ocorrência vinculada ao seu perfil, entre e confirme seu e-mail na aba Meu perfil.';go('perfil');document.getElementById('visitor-email')?.focus();return}const category=document.getElementById('category').value,description=document.getElementById('description').value.trim(),municipalityId=document.getElementById('report-municipality').value,municipalityOption=document.getElementById('report-municipality').selectedOptions[0],municipalityName=municipalityOption?.textContent||''; const municold=municipalityId;if(!category||!description||!municipalityId){document.getElementById('form-message').textContent='Selecione o município, o tipo e descreva a ocorrência.';return;}
+ 
+ if(!firestoreDb){document.getElementById('form-message').textContent='O Firebase ainda não está conectado. Atualize a página.';return}
+ const file=document.getElementById('photo').files[0];
+ const place=document.getElementById('place').value.trim(),lat=document.getElementById('latitude').value,lng=document.getElementById('longitude').value,button=e.target.querySelector('button[type="submit"]');button.disabled=true;
+ try{
+  await firestoreDb.collection('ocorrencias').add({categoria:category,local:place,descricao:description,municipioId:municipalityId,municipio:municipalityName,status:'Pendente',latitude:lat?Number(lat):null,longitude:lng?Number(lng):null,...(authUser?{ownerUid:authUser.uid}:{}),criadoEm:firebase.firestore.FieldValue.serverTimestamp()});
+  document.getElementById('form-message').textContent=file?'Ocorrência enviada e compartilhada com a comunidade. Atenção: o relato foi salvo sem a foto, pois o armazenamento de imagens ainda não está configurado.':'Ocorrência enviada ao Firebase e compartilhada com a comunidade.';
+  e.target.reset();clearLoc();document.getElementById('photo-preview').style.display='none';await loadCloudReports();setTimeout(()=>go('ocorrencias'),350);
+ }catch(err){console.error('Falha ao salvar ocorrência no Firebase:',err);const code=err&&err.code?err.code:'erro-desconhecido';let help='Erro ('+code+'). ';if(code==='permission-denied')help+='O Firestore recusou o envio. Confira se as regras de firestore.rules foram publicadas no Console do Firebase e se o município selecionado existe na coleção municipios.';else if(code==='unauthenticated')help+='Sua sessão expirou. Entre novamente em Meu perfil.';else if(code==='auth/operation-not-allowed')help+='Ative o método E-mail/senha em Firebase > Authentication > Sign-in method.';else if(code==='unavailable'||code==='deadline-exceeded')help+='Falha de conexão com o Firebase. Verifique a internet e tente novamente.';else help+=(err&&err.message?err.message:'Verifique o login e as regras do Firestore.');document.getElementById('form-message').textContent=help}
+ finally{button.disabled=false}
+});
+document.getElementById('photo').addEventListener('change',e=>{const f=e.target.files[0],img=document.getElementById('photo-preview');if(f){img.src=URL.createObjectURL(f);img.style.display='block'}else img.style.display='none'});
+document.getElementById('report-form').addEventListener('reset',()=>{setTimeout(()=>{clearLoc();document.getElementById('photo-preview').style.display='none'},0)});
+document.getElementById('get-location').addEventListener('click',()=>{const msg=document.getElementById('form-message');if(!navigator.geolocation){msg.textContent='Seu navegador não oferece localização.';return}msg.textContent='Solicitando permissão de localização...';navigator.geolocation.getCurrentPosition(p=>{document.getElementById('latitude').value=p.coords.latitude;document.getElementById('longitude').value=p.coords.longitude;document.getElementById('coordinates').value=p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5);msg.textContent='Localização adicionada ao relato.'},()=>msg.textContent='Não foi possível obter a localização. Verifique a permissão do navegador.',{enableHighAccuracy:true,timeout:10000})});
+function clearLoc(){document.getElementById('latitude').value='';document.getElementById('longitude').value='';document.getElementById('coordinates').value=''}
+document.getElementById('clear-location').addEventListener('click',clearLoc);
+document.getElementById('report-list').addEventListener('change',async e=>{if(!e.target.dataset.status)return;const r=reports.find(x=>x.id===e.target.dataset.status);if(!r)return;if(r.cloud){if(!isAdmin){alert('Somente administradores podem alterar o status.');renderReports();return}try{await firestoreDb.collection('ocorrencias').doc(r.id).update({status:e.target.value,atualizadoEm:firebase.firestore.FieldValue.serverTimestamp()});await loadCloudReports()}catch(err){alert('Não foi possível atualizar o status.');renderReports()}}else{alert('Este relato antigo permanece salvo apenas neste navegador.');renderReports()}});
+document.getElementById('report-list').addEventListener('click',async e=>{const id=e.target.dataset.delete;if(!id)return;const r=reports.find(x=>x.id===id);if(!r||!canDeleteOccurrence(r)){alert('Você não tem permissão para excluir esta ocorrência.');return}if(!confirm('Excluir este relato? Esta ação não pode ser desfeita.'))return;if(r.cloud){try{await firestoreDb.collection('ocorrencias').doc(id).delete();await loadCloudReports()}catch(err){console.error(err);alert('Não foi possível excluir. Verifique se as regras atualizadas do Firestore foram publicadas.')}}else{reports=reports.filter(x=>x.id!==id);save();render()}});
+document.getElementById('clear-reports').addEventListener('click',()=>{if(reports.length&&confirm('Apagar todos os relatos salvos neste navegador?')){reports=[];save();render()}});
+document.getElementById('export-reports').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(reports,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ecocidade-ocorrencias.json';a.click();URL.revokeObjectURL(url)});
+
+// Monitoramento por município: a lista vem da API pública do IBGE.
+// A consulta oficial é aberta no BDQueimadas; não simulamos dados do INPE dentro do painel.
+const monitorCity=document.getElementById('monitor-city');
+const monitorState=document.getElementById('monitor-state');
+const monitorMessage=document.getElementById('monitor-message');
+const monitorNames=new Map();
+let monitorMunicipalityMarker=null;
+let monitorGeocodeRequest=0;
+async function focusSelectedMunicipality(){
+ const city=monitorCity.value;
+ const item=monitorNames.get(city);
+ if(!city||!item)return;
+ const request=++monitorGeocodeRequest;
+ monitorMessage.textContent='Localizando '+city+' - '+item.state+' no mapa…';
+ try{
+  const query=encodeURIComponent(city+', '+item.state+', Brasil');
+  const response=await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q='+query,{headers:{'Accept-Language':'pt-BR'}});
+  if(!response.ok)throw new Error('Geocodificação indisponível');
+  const results=await response.json();
+  if(request!==monitorGeocodeRequest)return;
+  if(!results.length)throw new Error('Município não localizado');
+  const lat=Number(results[0].lat),lon=Number(results[0].lon);
+  if(!Number.isFinite(lat)||!Number.isFinite(lon))throw new Error('Coordenadas inválidas');
+  initMap('full-map');
+  const map=maps['full-map'];
+  if(map){
+   map.setView([lat,lon],11);
+   if(monitorMunicipalityMarker)monitorMunicipalityMarker.remove();
+   monitorMunicipalityMarker=L.marker([lat,lon]).addTo(map).bindPopup('<strong>'+escapeHtml(city)+' - '+escapeHtml(item.state)+'</strong><br>Localização do município; não representa um foco de queimada.').openPopup();
+   map.invalidateSize();
+  }
+  monitorMessage.textContent='Município destacado no mapa: '+city+' - '+item.state+'. O marcador indica a localização do município, não focos de incêndio.';
+ }catch(error){
+  if(request!==monitorGeocodeRequest)return;
+  monitorMessage.textContent='Município selecionado: '+city+' - '+item.state+'. Não foi possível centralizar o mapa automaticamente; confira a conexão.';
+  console.warn('Não foi possível localizar o município no mapa:',error);
+ }
+}
+async function loadMonitorMunicipalities(){
+ try{
+  const state=monitorState.value;
+  let url=state==='ALL'?'https://servicodados.ibge.gov.br/api/v1/localidades/municipios':'https://servicodados.ibge.gov.br/api/v1/localidades/estados/MA/municipios';
+  const response=await fetch(url);
+  if(!response.ok)throw new Error('IBGE HTTP '+response.status);
+  const cities=await response.json();
+  monitorCity.innerHTML='<option value="">Selecione um município</option>';
+  monitorNames.clear();
+  cities.sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).forEach(city=>{
+   const stateName=city.microrregiao?.mesorregiao?.UF?.sigla||city['regiao-imediata']?.['regiao-intermediaria']?.UF?.sigla||(state==='ALL'?'':'MA');
+   const opt=document.createElement('option');opt.value=city.nome;opt.textContent=state==='ALL'&&stateName?city.nome+' - '+stateName:city.nome;
+   opt.dataset.state=stateName||'MA';monitorCity.appendChild(opt);monitorNames.set(city.nome,{name:city.nome,state:stateName||'MA'});
+  });
+  const remembered=localStorage.getItem('eco-monitor-city');
+  if(remembered&&monitorNames.has(remembered))monitorCity.value=remembered;
+  updateMonitorSummary();
+  monitorMessage.textContent=cities.length+' municípios carregados da API do IBGE.';
+ }catch(error){
+  monitorCity.innerHTML='<option value="">Não foi possível carregar</option>';
+  monitorMessage.textContent='Não foi possível carregar os municípios. Confira a conexão e recarregue a página.';
+  console.error('Falha ao carregar municípios do IBGE:',error);
+ }
+}
+function updateMonitorSummary(){
+ const name=monitorCity.value;
+ const item=monitorNames.get(name);
+ const summary=document.getElementById('selected-city-summary');
+ const badge=document.getElementById('selected-city-state');
+ if(!name||!item){summary.textContent='Escolha um município para preparar a consulta.';badge.textContent=monitorState.value==='ALL'?'Brasil':'Maranhão';return}
+ summary.innerHTML='<strong>'+escapeHtml(item.name)+'</strong> — '+escapeHtml(item.state)+'. A consulta do INPE será aberta com este município como termo de busca.';
+ badge.textContent=item.state;
+}
+monitorCity.addEventListener('change',()=>{updateMonitorSummary();focusSelectedMunicipality()});
+monitorState.addEventListener('change',loadMonitorMunicipalities);
+document.getElementById('save-monitor-city').addEventListener('click',()=>{
+ if(!monitorCity.value){monitorMessage.textContent='Selecione um município primeiro.';return}
+ localStorage.setItem('eco-monitor-city',monitorCity.value);
+ const selected=monitorNames.get(monitorCity.value);
+ localStorage.setItem('eco-monitor-state',selected?.state||'MA');
+ monitorMessage.textContent='Município do painel definido para '+monitorCity.value+'. Os relatórios locais podem usar essa seleção como referência.';
+ updateMonitorSummary();
+});
+document.getElementById('open-inpe-query').addEventListener('click',()=>{
+ const city=monitorCity.value;
+ if(!city){monitorMessage.textContent='Selecione um município antes de abrir a consulta.';return}
+ const state=monitorNames.get(city)?.state||'MA';
+ const start=document.getElementById('monitor-start').value;
+ const end=document.getElementById('monitor-end').value;
+ const query='site:inpe.br/queimadas/bdqueimadas '+city+' '+state+' focos de calor '+(start?'de '+start:'')+' '+(end?'até '+end:'');
+ window.open('https://www.google.com/search?q='+encodeURIComponent(query),'_blank','noopener');
+ window.open('https://data.inpe.br/queimadas/bdqueimadas/','_blank','noopener,noreferrer');
+ monitorMessage.textContent='Consulta preparada para '+city+' - '+state+'. No BDQueimadas, confirme o estado, o município, o período e o satélite antes de exportar os dados.';
+});
+loadMonitorMunicipalities();
+
+function initMap(id){if(maps[id]||!document.getElementById(id)||!window.L)return;try{const map=L.map(id,{scrollWheelZoom:false}).setView([-5.1,-42.8],6);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);maps[id]=map;setTimeout(()=>{map.invalidateSize();renderMap()},150)}catch(err){console.error('Falha ao iniciar mapa '+id,err);const el=document.getElementById(id);if(el)el.innerHTML='<div class="map-fallback">Não foi possível carregar o mapa. Confira sua conexão e atualize a página.</div>'}}
+function distanceKm(a,b){const rad=n=>n*Math.PI/180,R=6371,dLat=rad(b[0]-a[0]),dLon=rad(b[1]-a[1]),x=Math.sin(dLat/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function locateUser(){const msg=document.getElementById('map-message');if(!navigator.geolocation){if(msg)msg.textContent='Este navegador não oferece serviço de localização.';return}if(msg)msg.textContent='Aguardando sua permissão para acessar a localização…';navigator.geolocation.getCurrentPosition(pos=>{userPosition=[pos.coords.latitude,pos.coords.longitude];initMap('full-map');const map=maps['full-map'];if(map){map.setView(userPosition,14);if(map._userMarker)map.removeLayer(map._userMarker);map._userMarker=L.circleMarker(userPosition,{radius:9,color:'#fff',weight:3,fillColor:'#087f5b',fillOpacity:1}).addTo(map).bindPopup('Você está aqui').openPopup();map.invalidateSize()}renderMap();},err=>{const messages={1:'Permissão negada. Autorize a localização nas configurações do navegador e tente novamente.',2:'Não foi possível determinar sua localização. Verifique o GPS ou a conexão.',3:'A solicitação demorou demais. Tente novamente.'};if(msg)msg.textContent=messages[err.code]||'Não foi possível obter sua localização.';},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}
+function renderMap(){
+ const visibleReports=getCitizenReports();
+ const municipalityBox=document.getElementById('municipality-occurrence-list');
+ if(municipalityBox){
+  const groups={};
+  visibleReports.forEach(r=>{const name=String(r.municipio||r.municipioNome||'Município não informado').trim()||'Município não informado';if(!groups[name])groups[name]={total:0,pending:0,progress:0,resolved:0};groups[name].total++;if(r.status==='Resolvida')groups[name].resolved++;else if(r.status==='Em andamento'||r.status==='Em análise')groups[name].progress++;else groups[name].pending++;});
+  const entries=Object.entries(groups).sort((a,b)=>b[1].total-a[1].total||a[0].localeCompare(b[0],'pt-BR'));
+  municipalityBox.innerHTML=entries.length?entries.map(([name,g])=>'<div class="municipality-occurrence-item"><div><b>'+escapeHtml(name)+'</b><small>'+g.pending+' pendente(s) · '+g.progress+' em andamento · '+g.resolved+' resolvida(s)</small></div><span class="municipality-occurrence-count">'+g.total+'</span></div>').join(''):'<div class="empty">Ainda não há ocorrências compartilhadas por município.</div>';
+ }
+ if(!window.L)return;
+ const points=[],nearby=[];
+ const located=visibleReports.filter(r=>r.lat!==null&&r.lat!==undefined&&r.lng!==null&&r.lng!==undefined&&r.lat!==''&&r.lng!=='');
+ located.forEach(r=>{
+  const lat=Number(r.lat),lng=Number(r.lng);
+  if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180)return;
+  const point=[lat,lng],distance=userPosition?distanceKm(userPosition,point):null;
+  points.push({point,report:r});
+  if(distance!==null&&distance<=10)nearby.push({...r,distance});
+ });
+ Object.values(maps).forEach(m=>{
+  m.eachLayer(layer=>{if(layer instanceof L.Marker&&layer!==m._userMarker)m.removeLayer(layer)});
+  const mapReports=points;
+  mapReports.forEach(({point,report:r})=>{
+   L.marker(point).addTo(m).bindPopup('<b>'+escapeHtml(r.category)+'</b><br>'+escapeHtml(r.municipio||r.municipioNome||'Município não informado')+'<br>'+escapeHtml(r.place||'Local não informado')+'<br>Status: '+escapeHtml(r.status));
+  });
+  if(m===maps['mini-map']&&profile.city&&mapReports.length){m.fitBounds(mapReports.map(p=>p.point),{padding:[20,20],maxZoom:13})}
+  const visiblePoints=points;
+  if(m===maps['mini-map']&&profile.city){
+   if(visiblePoints.length===1)m.setView(visiblePoints[0].point,13);
+   else if(visiblePoints.length>1)m.fitBounds(visiblePoints.map(p=>p.point),{padding:[20,20],maxZoom:13});
+  }else if(userPosition){
+   const coords=[userPosition,...nearby.map(r=>[Number(r.lat),Number(r.lng)])];
+   if(coords.length>1)m.fitBounds(coords,{padding:[25,25],maxZoom:14});else m.setView(userPosition,14);
+  }else if(points.length===1)m.setView(points[0].point,14);
+  else if(points.length>1)m.fitBounds(points.map(p=>p.point),{padding:[25,25],maxZoom:14});
+  if(m._userMarker)m._userMarker.bringToFront();
+ });
+ const msg=document.getElementById('map-message'),list=document.getElementById('nearby-list');
+ const ordered=[...visibleReports].sort((a,b)=>new Date(b.created||0)-new Date(a.created||0));
+ if(msg){
+  if(!ordered.length)msg.textContent='Ainda não há ocorrências registradas. Os relatos enviados aparecerão aqui assim que forem carregados.';
+  else if(!points.length)msg.textContent=ordered.length+' ocorrência(s) carregada(s). Nenhuma tem coordenadas; os relatos aparecem na lista abaixo, mas não podem receber um marcador exato no mapa até que a localização seja informada.';
+  else if(!userPosition)msg.textContent=points.length+' ocorrência(s) com localização no mapa. Autorize sua localização para ver a distância; os relatos sem coordenadas também aparecem na lista.';
+  else msg.textContent=nearby.length+' ocorrência(s) com coordenadas a até 10 km. A lista abaixo também inclui os demais relatos.';
+ }
+ if(list)list.innerHTML=ordered.length?ordered.map(r=>{
+  const hasCoords=r.lat!==null&&r.lat!==undefined&&r.lat!==''&&r.lng!==null&&r.lng!==undefined&&r.lng!=='';
+  const distance=hasCoords&&userPosition?distanceKm(userPosition,[Number(r.lat),Number(r.lng)]):null;
+  return '<div class="issue"><div class="issue-icon">'+typeIcon(r.category)+'</div><div class="issue-info"><b>'+escapeHtml(r.category||'Ocorrência ambiental')+'</b><small>'+escapeHtml(r.municipio||r.municipioNome||'Município não informado')+' · '+escapeHtml(r.place||'Local não informado')+(distance!==null?' · '+distance.toFixed(1)+' km':hasCoords?' · localização no mapa':' · sem coordenadas')+'</small></div><span class="tag '+(r.status==='Em andamento'?'blue':'')+'">'+escapeHtml(r.status||'Pendente')+'</span></div>';
+ }).join(''):'<div class="empty">Nenhuma ocorrência registrada ainda.</div>';
+}
+document.getElementById('refresh-map').addEventListener('click',()=>{initMap('full-map');renderMap();maps['full-map']?.invalidateSize()});
+document.getElementById('locate-me').addEventListener('click',locateUser);
+document.querySelectorAll('.action-interest').forEach(b=>b.addEventListener('click',()=>{const name=b.dataset.action;if(!interests.includes(name))interests.push(name);localStorage.setItem(INTEREST,JSON.stringify(interests));renderInterests();b.textContent='✓ Interesse registrado';setTimeout(()=>b.textContent='Tenho interesse',1400)}));
+function renderInterests(){const el=document.getElementById('interest-list');if(el)el.innerHTML=interests.length?interests.map(x=>'• '+escapeHtml(x)).join('<br>'):'Você ainda não marcou interesse em uma ação.'}
+function fillProfile(){document.getElementById('profile-name').value=profile.name||'';document.getElementById('profile-city').value=profile.city||''}
+document.getElementById('profile-form').addEventListener('submit',async e=>{e.preventDefault();const msg=document.getElementById('profile-message');const name=document.getElementById('profile-name').value.trim(),city=document.getElementById('profile-city').value.trim();if(!name||!city){msg.textContent='Preencha seu nome e cidade/comunidade.';return}profile={name,city};try{localStorage.setItem(PROFILE,JSON.stringify(profile));const modal=document.getElementById('municipality-onboarding');if(modal)modal.hidden=true;const avatar=document.querySelector('.avatar');if(avatar)avatar.textContent=(name||'E').charAt(0).toUpperCase();if(authUser&&authUser.emailVerified&&firestoreDb){await syncRemoteProfile(authUser);msg.textContent='Perfil salvo na sua conta e sincronizado.'}else{msg.textContent='Salvo neste navegador. Para sincronizar entre dispositivos, entre na sua conta e confirme o e-mail.'} }catch(err){console.error(err);msg.textContent='Não foi possível sincronizar. Confira as regras do Firebase.'}});
+
+// Conteúdo administrativo sincronizado com o Firestore (somente administrador autorizado).
+document.querySelectorAll('[data-admin-jump]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.adminJump)?.scrollIntoView({behavior:'smooth',block:'start'})));
+async function saveAdminDocument(collection,data,messageId,docId=null){
+ const msg=document.getElementById(messageId);
+ if(!authUser||!isAdmin||!firestoreDb){if(msg)msg.textContent='Entre com a conta administrativa autorizada para salvar.';return false}
+ try{const payload={...data,atualizadoEm:firebase.firestore.FieldValue.serverTimestamp(),atualizadoPor:authUser.email};if(docId)await firestoreDb.collection(collection).doc(docId).set(payload,{merge:true});else await firestoreDb.collection(collection).add({...payload,criadoEm:firebase.firestore.FieldValue.serverTimestamp()});if(msg)msg.textContent='Salvo no Firebase com sucesso.';return true}
+ catch(err){console.error(err);if(msg)msg.textContent='Falha ao salvar. Confira se as regras do Firestore foram publicadas.';return false}
+}
+document.getElementById('admin-project-form')?.addEventListener('submit',async e=>{e.preventDefault();await saveAdminDocument('conteudoSite',{titulo:document.getElementById('project-title').value.trim(),descricao:document.getElementById('project-description').value.trim()},'project-save-message','projeto')});
+document.getElementById('admin-action-form')?.addEventListener('submit',async e=>{e.preventDefault();const ok=await saveAdminDocument('acoesComunitarias',{titulo:document.getElementById('action-title').value.trim(),descricao:document.getElementById('action-description').value.trim(),data:document.getElementById('action-date').value,status:document.getElementById('action-status').value},'action-save-message');if(ok)e.target.reset()});
+document.getElementById('admin-guide-form')?.addEventListener('submit',async e=>{e.preventDefault();const get=id=>document.getElementById(id).value.trim();const image=get('guide-image'),link=get('guide-link');const urls=[image,link,...get('guide-gallery').split(/\r?\n/).map(x=>x.trim()).filter(Boolean)];if(urls.some(u=>u&&!/^https:\/\//i.test(u))){document.getElementById('guide-save-message').textContent='Todos os links de imagens e páginas devem começar com https://';return}const extraLinks=get('guide-extra-links').split(/\r?\n/).map(line=>{const p=line.split('|');return p.length>=2?{nome:p[0].trim().slice(0,100),url:p.slice(1).join('|').trim()}:null}).filter(x=>x&&x.nome&&/^https:\/\//i.test(x.url));const sections=get('guide-sections').split(/\r?\n/);const ok=await saveAdminDocument('guiaSustentavel',{titulo:get('guide-title'),subtitulo:get('guide-subtitle'),categoria:document.getElementById('guide-category').value,resumo:get('guide-summary'),texto:get('guide-text'),secoesTexto:get('guide-sections'),imagemURL:image,galeriaURLs:urls.slice(2),linkURL:link,linkTexto:get('guide-link-label'),linksAdicionais:extraLinks,publicado:document.getElementById('guide-published').checked},'guide-save-message');if(ok)e.target.reset()});
+document.getElementById('admin-points-form')?.addEventListener('submit',async e=>{e.preventDefault();await saveAdminDocument('regrasPontos',{atividade:document.getElementById('points-activity').value.trim(),descricao:document.getElementById('points-description').value.trim(),pontos:Number(document.getElementById('points-value').value),conquista:document.getElementById('points-badge').value.trim(),pontuacaoMinima:document.getElementById('points-threshold').value===''?null:Number(document.getElementById('points-threshold').value),ativo:document.getElementById('points-active').checked},'points-save-message')});
+
+document.getElementById('search-all').addEventListener('keydown',e=>{if(e.key==='Enter'){const q=e.target.value.toLowerCase();const found=reports.some(r=>(r.category+' '+r.place+' '+r.description).toLowerCase().includes(q));if(!q){go('inicio')}else if(found){go('ocorrencias')}else{go('guia');alert('Nenhum relato corresponde à busca. Você pode explorar o guia sustentável.')}}});
+
+/* Instalação opcional como aplicativo (PWA) e cache básico da página */
+let installPromptEvent=null;
+const installButton=document.getElementById('install-app');
+window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPromptEvent=event;if(installButton)installButton.hidden=false});
+if(installButton)installButton.addEventListener('click',async()=>{if(!installPromptEvent){alert('Para instalar, abra o menu do navegador e escolha “Instalar página” ou “Adicionar à tela inicial”, se essa opção estiver disponível.');return}installPromptEvent.prompt();await installPromptEvent.userChoice;installPromptEvent=null;installButton.hidden=true});
+window.addEventListener('appinstalled',()=>{if(installButton)installButton.hidden=true});
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Modo offline indisponível',err)));
+
+try{const sourceLogo=document.querySelector('.sidebar .brand-mark');const mobileLogo=document.getElementById('mobile-brand-logo');if(sourceLogo&&mobileLogo){const clone=sourceLogo.cloneNode(true);clone.classList.add('mobile-logo-mark');clone.removeAttribute('aria-label');clone.removeAttribute('role');mobileLogo.replaceChildren(clone)}initMap('mini-map');render();loadCloudReports();loadReportMunicipalities();if(profile.name)document.querySelector('.avatar').textContent=profile.name.charAt(0).toUpperCase()}catch(e){console.warn('Mapa indisponível',e)}
+</script>
+</body></html>
+
+
+
