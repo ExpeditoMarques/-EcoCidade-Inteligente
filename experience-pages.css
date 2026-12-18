@@ -72,3 +72,11 @@
  #view-perfil .profile-stat small{font-size:9px}
  #view-perfil #profile-auth-form{grid-template-columns:1fr}
 }
+
+#view-ocorrencias .report-filters{display:grid;grid-template-columns:minmax(180px,1.5fr) repeat(2,minmax(150px,1fr)) auto;align-items:end;gap:12px;margin:16px 0;padding:18px}
+#view-ocorrencias .report-filters .field{min-width:0}
+#view-ocorrencias .report-filters input,#view-ocorrencias .report-filters select{min-height:42px;border:1px solid #dce6f1;border-radius:11px;padding:10px 12px;background:#fbfdff;color:#243e53}
+#view-ocorrencias #report-filter-summary{margin:0 0 10px}
+#view-ocorrencias .tag.green{background:#e5f4e9;color:#28764a}
+@media(max-width:760px){#view-ocorrencias .report-filters{grid-template-columns:1fr 1fr}#view-ocorrencias .report-filters .field:first-child{grid-column:1/-1}}
+@media(max-width:430px){#view-ocorrencias .report-filters{grid-template-columns:1fr}#view-ocorrencias .report-filters .field:first-child{grid-column:auto}}
