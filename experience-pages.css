@@ -80,3 +80,18 @@
 #view-ocorrencias .tag.green{background:#e5f4e9;color:#28764a}
 @media(max-width:760px){#view-ocorrencias .report-filters{grid-template-columns:1fr 1fr}#view-ocorrencias .report-filters .field:first-child{grid-column:1/-1}}
 @media(max-width:430px){#view-ocorrencias .report-filters{grid-template-columns:1fr}#view-ocorrencias .report-filters .field:first-child{grid-column:auto}}
+
+
+/* Áreas de participação e gamificação */
+#view-acoes .section-title,#view-conquistas .section-title{padding:20px 23px;border-radius:20px;background:linear-gradient(110deg,#eaf4e7,#f8faf5);border:1px solid #dcebd8}
+#view-acoes .section-title .eyebrow,#view-conquistas .section-title .eyebrow{color:#4c8b55}
+#view-acoes .feature,#view-conquistas .feature{border-radius:19px}
+#view-acoes .action-interest{margin-top:5px}
+#view-conquistas .achievement-card{display:flex;align-items:center;gap:13px;padding:15px;border:1px solid #dfe9dd;border-radius:16px;background:#fff;box-shadow:0 6px 20px #234d320c}
+#view-conquistas .achievement-card.locked{opacity:.62;background:#f7f9f6}
+#view-conquistas .achievement-icon{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border-radius:14px;background:#eaf4e7;font-size:23px}
+#view-conquistas .achievement-card strong{color:#214b35;font-size:13px}
+#view-conquistas .achievement-card p{margin:4px 0 0;color:#718277;font-size:11px}
+#view-conquistas #quiz-options{display:grid;grid-template-columns:1fr;gap:9px;margin:14px 0}
+#view-conquistas .quiz-option{width:100%;padding:12px 14px;border-radius:12px}
+@media(max-width:700px){#view-conquistas .achievement-card{padding:12px}#view-acoes .feature-body{padding:15px}}
