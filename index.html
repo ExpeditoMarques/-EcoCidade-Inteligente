@@ -548,9 +548,14 @@ function updateAuthUI(user,admin=false){
 }
 async function syncRemoteProfile(user){
  if(!firestoreDb||!user||!user.emailVerified)return;
- const name=(document.getElementById('profile-name')?.value||profile.name||'').trim(),city=(document.getElementById('profile-city')?.value||profile.city||'').trim();
- if(!name||!city)return;
- await firestoreDb.collection('perfis').doc(user.uid).set({nome:name,cidade:city,email:user.email||'',fotoURL:profilePhotoURL||'',atualizadoEm:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+ const name=(document.getElementById('profile-name')?.value||profile.name||user.displayName||'Cidadão').trim(),typedCity=(document.getElementById('profile-city')?.value||profile.city||'').trim();
+ const municipality=availableMunicipalities.find(m=>m.id===profile.cityId)||availableMunicipalities.find(m=>normalizeMunicipality(m.nome)===normalizeMunicipality(typedCity));
+ if(!municipality)throw new Error('Selecione um município ativo na lista antes de sincronizar seu perfil.');
+ profile={...profile,name,city:municipality.nome,cityId:municipality.id};
+ localStorage.setItem(PROFILE,JSON.stringify(profile));
+ const nameField=document.getElementById('profile-name'),cityField=document.getElementById('profile-city');
+ if(nameField)nameField.value=name;if(cityField)cityField.value=municipality.nome;
+ await firestoreDb.collection('perfis').doc(user.uid).set({nome:name,cidade:municipality.nome,municipioId:municipality.id,email:user.email||'',fotoURL:profilePhotoURL||'',atualizadoEm:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
 }
 async function refreshAdminClaim(user){if(!user)return false;try{await user.reload();return (user.email||'').toLowerCase()==='expeditomar28@gmail.com'&&user.emailVerified===true}catch(e){console.warn('Não foi possível verificar a conta administrativa.',e);return false}}
 async function initFirebase(){
@@ -560,8 +565,9 @@ async function initFirebase(){
   firebaseAuth=window.firebase.auth();firestoreDb=window.firebase.firestore();firebaseStorage=window.firebase.storage();
   firebaseAuth.onAuthStateChanged(async user=>{
    const admin=await refreshAdminClaim(user);updateAuthUI(user,admin);
-   if(user){try{await loadRemoteProfile(user);if(user.emailVerified)await syncRemoteProfile(user)}catch(e){console.warn('Perfil ainda não sincronizado:',e)}}
+   if(user){try{await loadRemoteProfile(user)}catch(e){console.warn('Perfil ainda não sincronizado:',e)}}
    await loadAvailableMunicipalities();
+   if(user?.emailVerified){try{await syncRemoteProfile(user)}catch(e){console.warn('Perfil municipal ainda não sincronizado:',e)}}
    showMunicipalityOnboarding();
    await loadCloudReports();
    startPublicContentListener();
@@ -588,7 +594,7 @@ document.getElementById('profile-auth-form')?.addEventListener('submit',async e=
 document.getElementById('visitor-login')?.addEventListener('click',async()=>{if(!firebaseAuth)return;const email=document.getElementById('visitor-email').value.trim(),password=document.getElementById('visitor-password').value;if(!email||!password){visitorAuthMessage.textContent='Preencha e-mail e senha para entrar.';return}try{const c=await firebaseAuth.signInWithEmailAndPassword(email,password);await c.user.reload();if(!c.user.emailVerified){await c.user.sendEmailVerification();await firebaseAuth.signOut();visitorAuthMessage.textContent='Confirme seu e-mail pelo link enviado antes de entrar.';return}await loadRemoteProfile(c.user);updateVisitorAuthUI(c.user);visitorAuthMessage.textContent='Login realizado. Agora você pode enviar relatos vinculados à sua conta.'}catch(err){visitorAuthMessage.textContent=authErrorMessage(err)}});
 document.getElementById('visitor-logout')?.addEventListener('click',async()=>{if(firebaseAuth){await firebaseAuth.signOut();visitorAuthMessage.textContent='Você saiu da conta.';updateVisitorAuthUI(null)}});
 document.getElementById('visitor-reset')?.addEventListener('click',async()=>{if(!firebaseAuth)return;const email=document.getElementById('visitor-email').value.trim();if(!email){visitorAuthMessage.textContent='Digite seu e-mail primeiro.';return}try{await firebaseAuth.sendPasswordResetEmail(email);visitorAuthMessage.textContent='Se houver uma conta para esse endereço, você receberá um e-mail para redefinir a senha.'}catch(err){visitorAuthMessage.textContent=authErrorMessage(err)}});
-async function loadRemoteProfile(user){if(!firestoreDb||!user)return;try{const snap=await firestoreDb.collection('perfis').doc(user.uid).get();if(snap.exists){const d=snap.data();profile={name:d.nome||'',city:d.cidade||''};renderPublicContents();profilePhotoURL=d.fotoURL||'';document.getElementById('profile-name').value=profile.name;document.getElementById('profile-city').value=profile.city;const headerAvatar=document.querySelector('.avatar');if(headerAvatar)headerAvatar.textContent=(profile.name||'E').charAt(0).toUpperCase();renderProfileCard()}const stats=await firestoreDb.collection('userStats').doc(user.uid).get();if(stats.exists){const cloud=stats.data(),local=loadEcoPoints();saveEcoPoints({...local,...cloud,points:Number(cloud.points)||0});renderAchievements()}renderMyReports()}catch(err){console.warn('Não foi possível carregar perfil/pontos remotos',err)}}
+async function loadRemoteProfile(user){if(!firestoreDb||!user)return;try{const snap=await firestoreDb.collection('perfis').doc(user.uid).get();if(snap.exists){const d=snap.data();profile={...profile,name:d.nome||'',city:d.cidade||'',cityId:d.municipioId||profile.cityId||''};renderPublicContents();profilePhotoURL=d.fotoURL||'';document.getElementById('profile-name').value=profile.name;document.getElementById('profile-city').value=profile.city;const headerAvatar=document.querySelector('.avatar');if(headerAvatar)headerAvatar.textContent=(profile.name||'E').charAt(0).toUpperCase();renderProfileCard()}renderMyReports()}catch(err){console.warn('Não foi possível carregar perfil remoto',err)}}
 
 
 initFirebase();
@@ -631,7 +637,7 @@ document.getElementById('contrast-toggle')?.addEventListener('click',()=>{ecoAcc
 document.getElementById('notifications-button')?.addEventListener('click',async()=>{if(!('Notification'in window)){alert('Este navegador não oferece notificações.');return}if(Notification.permission==='denied'){alert('Notificações bloqueadas nas configurações do navegador.');return}if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted')return;localStorage.setItem('ecocidade-notifications-enabled','true');new Notification('EcoCidade Inteligente',{body:'Avisos ativados neste navegador. Avisos em tempo real exigem integração adicional.'});document.getElementById('notifications-button').textContent='🔔 Ativado'});
 const ECO_POINTS_KEY='ecocidade-points-v1';
  function loadEcoPoints(){const data=load(ECO_POINTS_KEY,{points:0,quizAwarded:false,badges:[],answeredQuestions:[]});if(!Array.isArray(data.answeredQuestions))data.answeredQuestions=[];return data}
- function saveEcoPoints(data){localStorage.setItem(ECO_POINTS_KEY,JSON.stringify(data));if(firestoreDb&&authUser&&authUser.emailVerified){firestoreDb.collection('userStats').doc(authUser.uid).set({points:Number(data.points)||0,quizAwarded:!!data.quizAwarded,badges:Array.isArray(data.badges)?data.badges:[],answeredQuestions:Array.isArray(data.answeredQuestions)?data.answeredQuestions:[],updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(err=>console.warn('Não foi possível sincronizar pontos:',err))}}
+ function saveEcoPoints(data){localStorage.setItem(ECO_POINTS_KEY,JSON.stringify(data))}
  function renderAchievements(){
  const pointsEl=document.getElementById('eco-points-total'),badgesEl=document.getElementById('eco-badges-count'),progress=document.getElementById('eco-challenge-progress'),achievementsEl=document.getElementById('eco-achievements');
  // A área de conquistas foi removida da interface pública; não há nada a renderizar.
@@ -689,17 +695,19 @@ async function loadAvailableMunicipalities(){
   availableMunicipalities=snap.docs.map(d=>({id:d.id,...d.data()})).filter(m=>m.ativo!==false&&String(m.nome||'').trim()).sort((a,b)=>(a.nome||'').localeCompare(b.nome||'','pt-BR',{sensitivity:'base'}));
   renderMunicipalityOptions();
   const reportSelect=document.getElementById('report-municipality');
+  const matched=availableMunicipalities.find(m=>m.id===profile.cityId)||availableMunicipalities.find(m=>normalizeMunicipality(m.nome)===normalizeMunicipality(profile.city));
+  if(matched){profile={...profile,city:matched.nome,cityId:matched.id};localStorage.setItem(PROFILE,JSON.stringify(profile));const cityField=document.getElementById('profile-city');if(cityField)cityField.value=matched.nome;}
   if(reportSelect){
    const previous=reportSelect.value;
    reportSelect.innerHTML='<option value="">Selecione o município</option>'+availableMunicipalities.map(m=>'<option value="'+escapeHtml(m.id)+'">'+escapeHtml(m.nome)+(m.uf?' - '+escapeHtml(m.uf):'')+'</option>').join('');
-   if(previous&&availableMunicipalities.some(m=>m.id===previous))reportSelect.value=previous;
-   else {const match=availableMunicipalities.find(m=>normalizeMunicipality(m.nome)===normalizeMunicipality(profile.city));if(match)reportSelect.value=match.id;}
+   if(profile.cityId&&availableMunicipalities.some(m=>m.id===profile.cityId))reportSelect.value=profile.cityId;
+   else if(previous&&availableMunicipalities.some(m=>m.id===previous))reportSelect.value=previous;
   }
  }catch(err){console.error('Falha ao carregar municípios disponíveis:',err);const select=document.getElementById('municipality-onboarding-city');if(select)select.innerHTML='<option value="">Não foi possível carregar. Tente novamente.</option>'}
 }
 function showMunicipalityOnboarding(force=false){const modal=document.getElementById('municipality-onboarding');if(!modal)return;const savedCity=normalizeMunicipality(profile.city),hasMunicipalityList=availableMunicipalities.length>0,cityIsAvailable=availableMunicipalities.some(m=>normalizeMunicipality(m.nome)===savedCity);if(!force&&savedCity&&(!hasMunicipalityList||cityIsAvailable))return;renderMunicipalityOptions();modal.hidden=false;document.getElementById('municipality-onboarding-city')?.focus()}
-function saveMunicipality(value){const item=availableMunicipalities.find(m=>m.id===value);if(!item)return false;profile={...profile,city:item.nome,cityId:item.id};localStorage.setItem(PROFILE,JSON.stringify(profile));const field=document.getElementById('profile-city');if(field)field.value=item.nome;const modal=document.getElementById('municipality-onboarding');if(modal)modal.hidden=true;render();renderCitizenHub();return true}
-document.getElementById('municipality-onboarding-form')?.addEventListener('submit',async e=>{e.preventDefault();const cityId=document.getElementById('municipality-onboarding-city').value;if(!saveMunicipality(cityId)){const msg=document.getElementById('municipality-onboarding-message');if(msg)msg.textContent='Selecione um município válido da lista.';return}if(authUser?.emailVerified&&firestoreDb){try{await syncRemoteProfile(authUser)}catch(err){console.warn('Cidade salva neste navegador; sincronização pendente.',err)}}});
+function saveMunicipality(value){const item=availableMunicipalities.find(m=>m.id===value);if(!item)return false;profile={...profile,city:item.nome,cityId:item.id};localStorage.setItem(PROFILE,JSON.stringify(profile));const field=document.getElementById('profile-city');if(field)field.value=item.nome;const reportSelect=document.getElementById('report-municipality');if(reportSelect)reportSelect.value=item.id;const modal=document.getElementById('municipality-onboarding');if(modal)modal.hidden=true;render();renderCitizenHub();return true}
+document.getElementById('municipality-onboarding-form')?.addEventListener('submit',async e=>{e.preventDefault();const cityId=document.getElementById('municipality-onboarding-city').value;if(!saveMunicipality(cityId)){const msg=document.getElementById('municipality-onboarding-message');if(msg)msg.textContent='Selecione um município válido da lista.';return}if(authUser?.emailVerified&&firestoreDb){try{await syncRemoteProfile(authUser);await loadCloudReports()}catch(err){console.warn('Cidade salva neste navegador; sincronização pendente.',err);const msg=document.getElementById('municipality-onboarding-message');if(msg)msg.textContent='Município salvo neste dispositivo, mas não foi possível sincronizar seu perfil com o Firebase.'}}else await loadCloudReports()});
 document.getElementById('change-municipality')?.addEventListener('click',()=>showMunicipalityOnboarding(true));
 function load(k,fallback){try{return JSON.parse(localStorage.getItem(k))??fallback}catch{return fallback}}
 function save(){localStorage.setItem(STORE,JSON.stringify(reports))}
@@ -799,19 +807,22 @@ function renderReports(){
 document.getElementById('report-filter-clear')?.addEventListener('click',()=>{['report-search','report-filter-category','report-filter-status'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});renderReports()});
 let reportsUnsubscribe=null;
 function startLiveReports(){
- if(!firestoreDb){console.warn('Firestore ainda não inicializado.');return}
- if(reportsUnsubscribe)reportsUnsubscribe();
- reportsUnsubscribe=firestoreDb.collection('ocorrencias').limit(300).onSnapshot(snap=>{
+ if(reportsUnsubscribe){reportsUnsubscribe();reportsUnsubscribe=null}
+ const local=load(STORE,[]).filter(r=>!r.cloud);
+ if(!firestoreDb||!authUser||!authUser.emailVerified||!profile.cityId){
+  reports=local;render();renderMap();renderMyReports();renderAchievements();return;
+ }
+ // A consulta é limitada ao município escolhido; as regras do Firestore repetem essa validação no servidor.
+ reportsUnsubscribe=firestoreDb.collection('ocorrencias').where('municipioId','==',profile.cityId).limit(300).onSnapshot(snap=>{
   const cloud=snap.docs.map(d=>{const x=d.data();const created=x.criadoEm?.toDate?.().toISOString?.()||x.createdEm?.toDate?.().toISOString?.()||x.created||new Date().toISOString();return {id:d.id,category:x.categoria||x.category||x.titulo||'Outro problema ambiental',place:x.local||x.place||'',description:x.descricao||x.description||'',lat:x.latitude??x.lat??null,lng:x.longitude??x.lng??null,photo:'',status:x.status||'Pendente',created,cloud:true,ownerUid:x.ownerUid||null,municipio:x.municipio||x.municipioNome||'',municipioId:x.municipioId||''}});
   cloud.sort((x,y)=>new Date(y.created)-new Date(x.created));
-  const local=load(STORE,[]).filter(r=>!r.cloud);
   reports=[...cloud,...local];render();renderMap();renderMyReports();renderAchievements();
- },err=>{console.error('Erro ao acompanhar ocorrências em tempo real:',err);const msg=document.getElementById('map-message');if(msg)msg.textContent='Não foi possível carregar as ocorrências compartilhadas. Confira as regras de leitura do Firestore.';render()});
+ },err=>{console.error('Erro ao acompanhar ocorrências do município:',err);const msg=document.getElementById('map-message');if(msg)msg.textContent='Não foi possível carregar as ocorrências deste município. Confirme seu perfil e as regras do Firestore.';render()});
 }
 async function loadCloudReports(){startLiveReports()}
 async function loadReportMunicipalities(){const select=document.getElementById('report-municipality');if(!select)return;try{const snap=await firestoreDb.collection('municipios').get();const list=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.nome||'').localeCompare(b.nome||'','pt-BR'));select.innerHTML='<option value="">Selecione o município</option>'+list.map(m=>'<option value="'+escapeHtml(m.id)+'">'+escapeHtml(m.nome||'Município')+' - '+escapeHtml(m.uf||'')+'</option>').join('');if(!list.length)select.innerHTML='<option value="">Nenhum município cadastrado</option>'}catch(err){console.error('Falha ao carregar municípios',err);select.innerHTML='<option value="">Não foi possível carregar municípios</option>'}}
 document.getElementById('report-form').addEventListener('submit',async e=>{
- e.preventDefault();if(!authUser||!authUser.emailVerified){document.getElementById('form-message').textContent='Para enviar uma ocorrência vinculada ao seu perfil, entre e confirme seu e-mail na aba Meu perfil.';go('perfil');document.getElementById('visitor-email')?.focus();return}const category=document.getElementById('category').value,description=document.getElementById('description').value.trim(),municipalityId=document.getElementById('report-municipality').value,municipalityOption=document.getElementById('report-municipality').selectedOptions[0],municipalityName=municipalityOption?.textContent||''; const municold=municipalityId;if(!category||!description||!municipalityId){document.getElementById('form-message').textContent='Selecione o município, o tipo e descreva a ocorrência.';return;}
+ e.preventDefault();if(!authUser||!authUser.emailVerified){document.getElementById('form-message').textContent='Para enviar uma ocorrência vinculada ao seu perfil, entre e confirme seu e-mail na aba Meu perfil.';go('perfil');document.getElementById('visitor-email')?.focus();return}const category=document.getElementById('category').value,description=document.getElementById('description').value.trim(),municipalityId=document.getElementById('report-municipality').value,municipalityOption=document.getElementById('report-municipality').selectedOptions[0],municipalityName=municipalityOption?.textContent||'';if(!category||!description||!municipalityId){document.getElementById('form-message').textContent='Selecione o município, o tipo e descreva a ocorrência.';return;}if(!profile.cityId||municipalityId!==profile.cityId){document.getElementById('form-message').textContent='O município do relato precisa ser o mesmo selecionado no seu perfil. Use “Trocar município” na Central do Cidadão para alterar sua cidade.';return;}
  
  if(!firestoreDb){document.getElementById('form-message').textContent='O Firebase ainda não está conectado. Atualize a página.';return}
  const file=document.getElementById('photo').files[0];
@@ -1029,7 +1040,7 @@ document.getElementById('profile-photo-upload')?.addEventListener('click',async(
  }catch(err){console.error('Falha ao enviar foto de perfil:',err);if(msg)msg.textContent='Não foi possível enviar a foto. Verifique sua conexão e as regras do armazenamento.'}
  finally{btn.disabled=false}
 });
-document.getElementById('profile-form').addEventListener('submit',async e=>{e.preventDefault();const msg=document.getElementById('profile-message');const name=document.getElementById('profile-name').value.trim(),city=document.getElementById('profile-city').value.trim();if(!name||!city){msg.textContent='Preencha seu nome e cidade/comunidade.';return}profile={name,city};try{localStorage.setItem(PROFILE,JSON.stringify(profile));const modal=document.getElementById('municipality-onboarding');if(modal)modal.hidden=true;const avatar=document.querySelector('.avatar');if(avatar)avatar.textContent=(name||'E').charAt(0).toUpperCase();if(authUser&&authUser.emailVerified&&firestoreDb){await syncRemoteProfile(authUser);msg.textContent='Perfil salvo na sua conta e sincronizado.'}else{msg.textContent='Salvo neste navegador. Para sincronizar entre dispositivos, entre na sua conta e confirme o e-mail.'}renderProfileCard() }catch(err){console.error(err);msg.textContent='Não foi possível sincronizar. Confira as regras do Firebase.'}});
+document.getElementById('profile-form').addEventListener('submit',async e=>{e.preventDefault();const msg=document.getElementById('profile-message');const name=document.getElementById('profile-name').value.trim(),city=document.getElementById('profile-city').value.trim();if(!name||!city){msg.textContent='Preencha seu nome e cidade/comunidade.';return}profile={...profile,name,city};try{localStorage.setItem(PROFILE,JSON.stringify(profile));const modal=document.getElementById('municipality-onboarding');if(modal)modal.hidden=true;const avatar=document.querySelector('.avatar');if(avatar)avatar.textContent=(name||'E').charAt(0).toUpperCase();if(authUser&&authUser.emailVerified&&firestoreDb){await syncRemoteProfile(authUser);await loadCloudReports();msg.textContent='Perfil salvo na sua conta e sincronizado.'}else{msg.textContent='Salvo neste navegador. Para sincronizar entre dispositivos, entre na sua conta e confirme o e-mail.'}renderProfileCard()}catch(err){console.error(err);msg.textContent=err.message||'Não foi possível sincronizar. Confira as regras do Firebase.'}});
 
 // Conteúdo administrativo sincronizado com o Firestore (somente administrador autorizado).
 document.querySelectorAll('[data-admin-jump]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.adminJump)?.scrollIntoView({behavior:'smooth',block:'start'})));
