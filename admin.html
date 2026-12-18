@@ -125,7 +125,7 @@
 'use strict';
 const firebaseConfig={apiKey:"AIzaSyDj1fO_h4KsbL9wz2qtH7PRdDClzGc8hKw",authDomain:"ecocidade-inteligente.firebaseapp.com",projectId:"ecocidade-inteligente",storageBucket:"ecocidade-inteligente.firebasestorage.app",messagingSenderId:"882034469996",appId:"1:882034469996:web:112364d77c247fa329bc49",measurementId:"G-KXQZCP657Y"};
 const PRIMARY_ADMIN_EMAIL="expeditomar28@gmail.com";
-let auth=null,db=null,currentUser=null,isAdmin=false,isMunicipalAdmin=false,assignedMunicipalityId=null,occurrences=[],profiles=[],municipalities=[],assignments=[],dashboardMap=null,dashboardMarkers=[],dashboardMunicipality="",dashboardStatus="",dashboardCategory="",dashboardHeatLayer=null,dashboardHeatEnabled=false;
+let auth=null,db=null,currentUser=null,isAdmin=false,isMunicipalAdmin=false,assignedMunicipalityId=null,occurrences=[],profiles=[],municipalities=[],assignments=[],dashboardMap=null,dashboardMarkers=[],dashboardMunicipality="",dashboardStatus="",dashboardCategory="",dashboardHeatLayer=null,dashboardHeatEnabled=false,occurrenceUnsubscribe=null;
 const $=id=>document.getElementById(id);
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dateMs=v=>{if(v?.toDate)return v.toDate().getTime();const n=new Date(v||0).getTime();return Number.isFinite(n)?n:0};
@@ -154,7 +154,16 @@ async function loadAll(){if((!isAdmin&&!isMunicipalAdmin)||!db)return;message('C
  const o=results[0].status==='fulfilled'?results[0].value:null,p=results[1].status==='fulfilled'?results[1].value:null,m=results[2].status==='fulfilled'?results[2].value:null,as=results[3].status==='fulfilled'?results[3].value:null;
  if(o)occurrences=o.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>dateMs(b.criadoEm||b.createdEm||b.created)-dateMs(a.criadoEm||a.createdEm||a.created));
  if(p)profiles=p.docs.map(d=>({id:d.id,...d.data()}));if(m)municipalities=m.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.nome||'').localeCompare(b.nome||'','pt-BR'));if(as)assignments=as.docs.map(d=>({id:d.id,...d.data()}));
- renderAll();await loadPublicContents();if(isMunicipalAdmin){profiles=[];assignments=[];message('Painel municipal: '+occurrences.length+' ocorrência(s) do município autorizado.')}else if(errors.length){console.error(errors);message('Alguns dados não carregaram: '+errors.join(' | ')+'. Confira as regras do Firestore.',true)}else message('Dados atualizados: '+occurrences.length+' ocorrência(s), '+profiles.length+' perfil(is), '+municipalities.length+' município(s).')}
+ renderAll();startOccurrenceListener();await loadPublicContents();if(isMunicipalAdmin){profiles=[];assignments=[];message('Painel municipal: '+occurrences.length+' ocorrência(s) do município autorizado. Atualização automática ativada.')}else if(errors.length){console.error(errors);message('Alguns dados não carregaram: '+errors.join(' | ')+'. Confira as regras do Firestore.',true)}else message('Dados atualizados: '+occurrences.length+' ocorrência(s), '+profiles.length+' perfil(is), '+municipalities.length+' município(s). Atualização automática ativada.')}
+function startOccurrenceListener(){
+ if(!db||(!isAdmin&&!isMunicipalAdmin))return;
+ if(occurrenceUnsubscribe)return;
+ const query=isAdmin?db.collection('ocorrencias').limit(1000):db.collection('ocorrencias').where('municipioId','==',assignedMunicipalityId).limit(1000);
+ occurrenceUnsubscribe=query.onSnapshot(snap=>{
+  occurrences=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>dateMs(b.criadoEm||b.createdEm||b.created)-dateMs(a.criadoEm||a.createdEm||a.created));
+  renderAll();
+ },err=>{console.error('Falha na atualização automática das ocorrências:',err);message('Não foi possível atualizar as ocorrências em tempo real. Use Atualizar e confira as regras do Firestore.',true)});
+}
 function renderAll(){$('stat-cities').textContent=municipalities.length;$('stat-users').textContent=profiles.length;$('stat-updated').textContent=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});renderDashboard();renderOccurrences();renderUsers();renderMunicipalities();renderAnalytics()}
 function category(o){return o.categoria||o.category||o.titulo||'Outro problema ambiental'}function locationName(o){return o.local||o.place||'Local não informado'}function description(o){return o.descricao||o.description||''}
 function municipalityName(o){const m=municipalities.find(x=>x.id===(o.municipioId||o.municipalityId));return o.municipioNome||o.municipio||o.municipality||m?.nome||'Município não informado'}
