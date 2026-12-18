@@ -326,7 +326,7 @@
     </div><p class="quick-quote">“Juntos por uma cidade melhor!” 🌱</p></section>
   </div>
   <div class="section-title"><div><h2>Inspire-se para cuidar do planeta</h2><p>Natureza, reciclagem e energia limpa.</p></div></div>
-    <div class="photo" style="background-image:url('https://images.unsplash.com/photo-1497250681960-ef046c08a56e?auto=format&fit=crop&w=500&q=80')"><span>Plante mais verde</span></div>
+    <div class="photo-grid">\n    <div class="photo" style="background-image:url('https://images.unsplash.com/photo-1497250681960-ef046c08a56e?auto=format&fit=crop&w=500&q=80')"><span>Plante mais verde</span></div>
     <div class="photo" style="background-image:url('https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=500&q=80')"><span>Recicle corretamente</span></div>
   </div>
 </section>
@@ -599,7 +599,31 @@ function load(k,fallback){try{return JSON.parse(localStorage.getItem(k))??fallba
 function save(){localStorage.setItem(STORE,JSON.stringify(reports))}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const labels={inicio:'Início',mapa:'Mapa ambiental',registrar:'Registrar ocorrência',ocorrencias:'Ocorrências',guia:'Guia sustentável',acoes:'Ações comunitárias',perfil:'Meu perfil',admin:'Administração',conquistas:'Pontos e conquistas'};
-function go(view){if(!labels[view])return;if(['acoes','conquistas'].includes(view)&&(!authUser||!authUser.emailVerified||!profile.name?.trim()||!profile.city?.trim())){alert('Para participar de ações e acumular pontos, crie uma conta, confirme seu e-mail e complete seu nome e cidade em Meu perfil. Os relatos públicos continuam disponíveis sem conta.');view='perfil'}document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el.id==='view-'+view));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));document.getElementById('crumb-title').textContent=labels[view];if(view==='mapa')setTimeout(()=>{initMap('full-map');maps['full-map']?.invalidateSize();renderMap()},250);if(view==='inicio')setTimeout(()=>{initMap('mini-map');maps['mini-map']?.invalidateSize();renderMap()},250);if(view==='ocorrencias')renderReports();if(view==='perfil')fillProfile();if(view==='admin')renderAdmin();window.scrollTo({top:0,behavior:'smooth'})}
+function go(view){
+ if(!labels[view])return;
+ if(['acoes','conquistas'].includes(view)&&(!authUser||!authUser.emailVerified||!profile.name?.trim()||!profile.city?.trim())){
+  alert('Para participar de ações e acumular pontos, crie uma conta, confirme seu e-mail e complete seu nome e cidade em Meu perfil. Os relatos públicos continuam disponíveis sem conta.');
+  view='perfil';
+ }
+ // A navegação controla a visibilidade diretamente, sem depender apenas das classes CSS.
+ document.querySelectorAll('main.content > section.view').forEach(el=>{
+  const active=el.id==='view-'+view;
+  el.classList.toggle('active',active);
+  el.style.setProperty('display',active?'block':'none','important');
+  el.style.setProperty('visibility','visible','important');
+  el.style.setProperty('opacity','1','important');
+  el.setAttribute('aria-hidden',String(!active));
+ });
+ document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
+ const crumb=document.getElementById('crumb-title');
+ if(crumb)crumb.textContent=labels[view];
+ if(view==='mapa')setTimeout(()=>{initMap('full-map');maps['full-map']?.invalidateSize();renderMap()},250);
+ if(view==='inicio')setTimeout(()=>{initMap('mini-map');maps['mini-map']?.invalidateSize();renderMap()},250);
+ if(view==='ocorrencias')renderReports();
+ if(view==='perfil')fillProfile();
+ if(view==='admin')renderAdmin();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-view]');if(b)go(b.dataset.go||b.dataset.view)});
 function render(){const visible=getCitizenReports();document.getElementById('stat-total').textContent=visible.length;document.getElementById('stat-resolved').textContent=visible.filter(r=>r.status==='Resolvida').length;document.getElementById('stat-progress').textContent=visible.filter(r=>r.status==='Em andamento'||r.status==='Em análise').length;document.getElementById('stat-pending').textContent=visible.filter(r=>r.status==='Pendente').length;renderRecent();renderReports();renderMap()}
 function renderImpactChart(){const el=document.getElementById('impact-chart');if(!el)return;const counts={};reports.forEach(r=>{const k=r.category||'Outros';counts[k]=(counts[k]||0)+1});const entries=Object.entries(counts).sort((a,b)=>b[1]-a[1]);if(!entries.length){el.innerHTML='<p class="muted">Registre ocorrências para visualizar os indicadores por categoria.</p>';return}const max=Math.max(1,...entries.map(x=>x[1]));el.innerHTML=entries.map(([name,n])=>'<div class="impact-row"><span>'+escapeHtml(name)+'</span><div class="impact-track" role="img" aria-label="'+escapeHtml(name)+': '+n+' ocorrência(s)"><div class="impact-bar" style="width:'+(n/max*100)+'%"></div></div><strong>'+n+'</strong></div>').join('')}
