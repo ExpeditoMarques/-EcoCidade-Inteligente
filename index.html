@@ -299,6 +299,8 @@
     <button data-view="registrar"><span class="ico">⊕</span>Registrar ocorrência</button>
     <button data-view="ocorrencias"><span class="ico">▤</span>Ocorrências</button>
     <button data-view="guia"><span class="ico">♧</span>Guia sustentável</button>
+    <button data-view="acoes"><span class="ico">🤝</span>Ações comunitárias</button>
+    <button data-view="conquistas"><span class="ico">🏅</span>Pontos e conquistas</button>
     <button data-view="perfil"><span class="ico">◉</span>Meu perfil</button>
     <button data-view="admin" id="admin-nav"><span class="ico">⚙</span>Painel administrativo</button>
   </nav></div>
@@ -462,6 +464,27 @@
   <section class="panel"><p class="muted">Informe seu nome e a cidade ou comunidade onde você mora. Entre com uma conta e confirme o e-mail para sincronizar seus dados.</p><form id="profile-form" class="form-grid"><div class="field"><label for="profile-name">Seu nome</label><input id="profile-name" maxlength="80" required placeholder="Como podemos chamar você?"></div><div class="field"><label for="profile-city">Cidade ou comunidade</label><input id="profile-city" maxlength="100" required placeholder="Sua cidade ou comunidade"></div><div class="field full"><button class="primary" type="submit" id="profile-save">Salvar perfil</button><span id="profile-message" class="muted" aria-live="polite">Entre com sua conta para salvar seu perfil na nuvem.</span></div></form></section>
 <section class="panel accessibility-panel" style="margin-top:16px"><h3>♿ Acessibilidade</h3><p class="muted">Personalize a leitura neste dispositivo.</p><div class="accessibility-controls"><button class="secondary" id="font-increase" type="button">Aumentar texto A+</button><button class="secondary" id="font-reset" type="button">Texto padrão</button><button class="secondary" id="contrast-toggle" type="button" aria-pressed="false">Alto contraste</button></div><p id="accessibility-message" class="muted" aria-live="polite">Preferências salvas neste navegador.</p></section>
 </section>
+<section class="view" id="view-acoes">
+  <div class="section-title" style="margin-top:0"><div><div class="eyebrow">Participe da transformação</div><h2 style="font-size:25px;margin-top:5px">Ações comunitárias</h2><p>Descubra iniciativas ambientais e registre seu interesse em participar.</p></div></div>
+  <div id="public-content-acoes" class="guide-grid" aria-live="polite"></div>
+  <div class="guide-grid" id="community-actions">
+    <article class="feature"><div class="feature-body"><div style="font-size:30px">♻️</div><h3>Mutirão de limpeza</h3><p>Mobilização comunitária para recolher resíduos em espaços públicos, respeitando as orientações de segurança e descarte.</p><button class="primary action-interest" type="button" data-action="Mutirão de limpeza">Tenho interesse</button></div></article>
+    <article class="feature"><div class="feature-body"><div style="font-size:30px">🌳</div><h3>Plantio e cuidado de árvores</h3><p>Iniciativas de arborização com espécies adequadas e acompanhamento das mudas plantadas.</p><button class="primary action-interest" type="button" data-action="Plantio e cuidado de árvores">Tenho interesse</button></div></article>
+    <article class="feature"><div class="feature-body"><div style="font-size:30px">💧</div><h3>Uso consciente da água</h3><p>Compartilhe orientações para reduzir desperdícios e identificar vazamentos na comunidade.</p><button class="primary action-interest" type="button" data-action="Uso consciente da água">Tenho interesse</button></div></article>
+    <article class="feature"><div class="feature-body"><div style="font-size:30px">🔥</div><h3>Prevenção de queimadas</h3><p>Ajude a divulgar informações de prevenção e canais oficiais de emergência.</p><button class="primary action-interest" type="button" data-action="Prevenção de queimadas">Tenho interesse</button></div></article>
+  </div>
+  <section class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>Minhas manifestações de interesse</h2><span class="muted">Salvas neste dispositivo</span></div></div><div id="interest-list" class="muted">Você ainda não marcou interesse em uma ação.</div></section>
+</section>
+<section class="view" id="view-conquistas">
+  <div class="section-title" style="margin-top:0"><div><div class="eyebrow">Aprenda, participe e avance</div><h2 style="font-size:25px;margin-top:5px">Pontos e conquistas</h2><p>Responda aos desafios ambientais e acompanhe suas medalhas.</p></div></div>
+  <div class="stats">
+    <article class="stat"><div class="stat-top">Seus pontos <span class="stat-icon">🌱</span></div><div class="stat-num" id="eco-points-total">0</div><div class="stat-foot">Pontos conquistados nos desafios</div></article>
+    <article class="stat"><div class="stat-top">Medalhas <span class="stat-icon">🏅</span></div><div class="stat-num" id="eco-badges-count">0</div><div class="stat-foot">Conquistas desbloqueadas</div></article>
+  </div>
+  <section class="panel" style="margin-bottom:16px"><div class="panel-head"><div><h2>🌎 Desafio ambiental</h2><span class="muted" id="quiz-progress">Prepare-se para aprender</span></div><span class="tag green">+1 ponto por acerto</span></div><h3 id="quiz-question">Clique em “Começar desafio” para receber uma pergunta.</h3><div id="quiz-options" class="quiz-options"></div><p id="quiz-feedback" class="muted" aria-live="polite">Cada pergunta pode render ponto uma única vez.</p><button class="primary" id="quiz-start" type="button">Começar desafio</button><button class="secondary" id="quiz-next" type="button" hidden>Próxima pergunta</button><p class="muted" id="eco-challenge-progress" style="margin-top:12px"></p></section>
+  <section class="panel"><div class="panel-head"><div><h2>Suas conquistas</h2><span class="muted">Medalhas liberadas conforme sua participação</span></div></div><div id="eco-achievements" class="guide-grid"></div></section>
+  <div id="public-content-conquistas" class="guide-grid" aria-live="polite" style="margin-top:16px"></div>
+</section>
 <footer class="footer">EcoCidade Inteligente · Tecnologia que cuida do planeta 🌱<br>Protótipo comunitário — os dados são locais e as imagens são ilustrativas.</footer>
 </main>
 </div>
@@ -615,7 +638,8 @@ const ECO_POINTS_KEY='ecocidade-points-v1';
  function nextEcoQuiz(){if(!ecoQuizDeck.length)ecoQuizDeck=ecoQuizQuestions.map((_,i)=>i);const pick=Math.floor(Math.random()*ecoQuizDeck.length);ecoQuizCurrent=ecoQuizDeck.splice(pick,1)[0];ecoQuizAnswered=false;const item=ecoQuizQuestions[ecoQuizCurrent];document.getElementById('quiz-question').textContent=item.q;document.getElementById('quiz-progress').textContent='Desafio '+(ecoQuizQuestions.length-ecoQuizDeck.length)+' de '+ecoQuizQuestions.length;const options=document.getElementById('quiz-options');options.innerHTML=item.a.map((answer,i)=>'<button class="secondary quiz-option" type="button" data-answer="'+i+'">'+String.fromCharCode(65+i)+'. '+answer+'</button>').join('');document.getElementById('quiz-feedback').textContent='Escolha uma resposta. Cada acerto vale +1 ponto.';document.getElementById('quiz-feedback').style.color='';document.getElementById('quiz-next').hidden=true;options.querySelectorAll('.quiz-option').forEach(b=>b.addEventListener('click',()=>answerEcoQuiz(Number(b.dataset.answer))))}
  function answerEcoQuiz(answer){if(ecoQuizAnswered)return;const item=ecoQuizQuestions[ecoQuizCurrent],feedback=document.getElementById('quiz-feedback'),options=document.getElementById('quiz-options');ecoQuizAnswered=true;options.querySelectorAll('button').forEach(b=>b.disabled=true);if(answer===item.correct){const score=loadEcoPoints();if(!Array.isArray(score.answeredQuestions))score.answeredQuestions=[];const questionKey=String(ecoQuizCurrent);const alreadyAnswered=score.answeredQuestions.includes(questionKey);if(!alreadyAnswered){score.points+=1;score.answeredQuestions.push(questionKey)}score.quizAwarded=score.answeredQuestions.length>0;saveEcoPoints(score);feedback.textContent=(alreadyAnswered?'Resposta correta! Você já recebeu o ponto desta pergunta.':'Correto! +1 ponto.')+' '+item.why;feedback.style.color='#087f5b';renderAchievements()}else{feedback.textContent='Ainda não! A resposta correta é: '+item.a[item.correct]+'. '+item.why;feedback.style.color='#b42318'}document.getElementById('quiz-next').hidden=false}
  document.getElementById('quiz-next')?.addEventListener('click',nextEcoQuiz);
- // O quiz foi removido da interface pública; não inicializar elementos inexistentes.
+ document.getElementById('quiz-start')?.addEventListener('click',()=>{nextEcoQuiz();document.getElementById('quiz-start').hidden=true});
+
 
 const STORE='ecocidade-reports-v2', PROFILE='ecocidade-profile-v1', INTEREST='ecocidade-interest-v1';
 let reports=load(STORE,[]), profile=load(PROFILE,{name:'',city:''}), interests=load(INTEREST,[]), maps={}, userPosition=null;
@@ -649,6 +673,8 @@ function go(view){
  if(view==='mapa')setTimeout(()=>{initMap('full-map');maps['full-map']?.invalidateSize();renderMap()},250);
  if(view==='inicio')setTimeout(()=>{initMap('mini-map');maps['mini-map']?.invalidateSize();renderMap()},250);
  if(view==='ocorrencias')renderReports();
+ if(view==='acoes')renderInterests();
+ if(view==='conquistas')renderAchievements();
  if(view==='perfil')fillProfile();
  if(view==='admin')renderAdmin();
  window.scrollTo({top:0,behavior:'smooth'});
