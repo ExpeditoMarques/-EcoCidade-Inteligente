@@ -151,3 +151,23 @@ body{background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,sy
  .nav button{flex:0 0 86px!important;width:86px!important;min-width:86px!important;max-width:86px!important;min-height:58px!important;padding:7px 5px!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:4px!important;text-align:center!important;font-size:10px!important;line-height:1.15!important}
  .nav button .ico{width:auto!important;flex:0 0 auto!important;font-size:18px!important}
 }
+
+
+/* Correção emergencial: garantir que a tela cidadã ativa e seu conteúdo sejam visíveis. */
+main.content { display:block !important; visibility:visible !important; opacity:1 !important; }
+main.content > section.view { min-width:0; }
+main.content > section.view.active {
+  display:block !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  position:relative !important;
+  height:auto !important;
+  min-height:120px !important;
+  overflow:visible !important;
+  transform:none !important;
+  animation:none !important;
+}
+main.content > section.view.active > * {
+  visibility:visible !important;
+  opacity:1 !important;
+}
