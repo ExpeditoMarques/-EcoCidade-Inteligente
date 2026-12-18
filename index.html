@@ -348,7 +348,15 @@
 </section>
 <section class="view" id="view-ocorrencias">
   <div class="section-title" style="margin-top:0"><div><div class="eyebrow">Acompanhe sua comunidade</div><h2 style="font-size:25px;margin-top:5px">Ocorrências registradas</h2><p>Acompanhe relatos compartilhados no Firestore.</p></div><button class="secondary" id="export-reports">Exportar dados</button></div>
-  <div class="notice">Os relatos compartilhados ficam no Firestore. Relatos antigos locais podem permanecer neste dispositivo.</div><div id="report-list"></div>
+  <div class="notice">Os relatos compartilhados ficam no Firestore. Use os filtros para localizar registros do seu município.</div>
+  <section class="report-filters panel" aria-label="Filtros de ocorrências">
+    <div class="field"><label for="report-search">Pesquisar</label><input id="report-search" type="search" placeholder="Categoria, local ou descrição"></div>
+    <div class="field"><label for="report-filter-category">Categoria</label><select id="report-filter-category"><option value="">Todas as categorias</option><option>Descarte irregular de lixo</option><option>Queimadas ou fumaça</option><option>Desperdício de água</option><option>Poluição de rio ou córrego</option><option>Esgoto ou saneamento</option><option>Falta de árvores ou área verde</option><option>Poluição do ar</option><option>Outro problema ambiental</option></select></div>
+    <div class="field"><label for="report-filter-status">Situação</label><select id="report-filter-status"><option value="">Todas as situações</option><option>Pendente</option><option>Em andamento</option><option>Em análise</option><option>Resolvida</option></select></div>
+    <button class="secondary" id="report-filter-clear" type="button">Limpar filtros</button>
+  </section>
+  <p class="muted" id="report-filter-summary" aria-live="polite"></p>
+  <div id="report-list"></div>
   <button class="secondary" id="clear-reports" type="button">Apagar todos os relatos locais</button>
 </section>
 <section class="view" id="view-mapa">
@@ -683,7 +691,23 @@ function renderMyReports(){
  el.innerHTML=mine.map(r=>'<article class="report"><div><b>'+escapeHtml(r.category||'Ocorrência ambiental')+'</b><div class="muted">'+escapeHtml(r.municipio||r.municipioNome||'Município não informado')+' · '+escapeHtml(r.place||'Local não informado')+'</div><p>'+escapeHtml(r.description||'')+'</p><span class="tag">'+escapeHtml(r.status||'Pendente')+'</span></div></article>').join('');
 }
 function canDeleteOccurrence(r){return !!r&&((!!authUser&&r.ownerUid===authUser.uid)||isAdmin||isMunicipalAdmin)}
-function renderReports(){const el=document.getElementById('report-list');const visible=getCitizenReports();if(!visible.length){el.innerHTML='<div class="panel empty">🌿<br><b>Nenhuma ocorrência registrada ainda.</b><br>Quando você salvar um relato, ele aparecerá aqui.</div>';return}el.innerHTML=[...visible].reverse().map(r=>'<article class="report"><div style="display:flex;gap:12px;min-width:0"><div class="stat-icon">'+typeIcon(r.category)+'</div><div><b>'+escapeHtml(r.category)+'</b><div class="muted">'+escapeHtml(r.place||'Local não informado')+' · '+new Date(r.created).toLocaleString('pt-BR')+'</div><p style="margin:7px 0;font-size:12px;white-space:pre-wrap">'+escapeHtml(r.description)+'</p>'+(r.photo?'<img src="'+r.photo+'" alt="Foto do relato" style="max-width:180px;max-height:130px;border-radius:10px">':'')+(r.lat&&r.lng?'<div class="muted">📍 '+Number(r.lat).toFixed(5)+', '+Number(r.lng).toFixed(5)+'</div>':'')+'</div></div><div style="display:grid;gap:7px;min-width:125px"><select aria-label="Status do relato" data-status="'+r.id+'" style="padding:7px;border-radius:8px;border:1px solid var(--line)">'+['Pendente','Em andamento','Resolvida'].map(s=>'<option '+(r.status===s?'selected':'')+'>'+s+'</option>').join('')+'</select>'+(canDeleteOccurrence(r)?'<button class="secondary" data-delete="'+r.id+'">Excluir</button>':'<span class="muted" style="font-size:11px">Somente autor ou administração</span>')+'</div></article>').join('')}
+function renderReports(){
+ const el=document.getElementById('report-list');if(!el)return;
+ const all=getCitizenReports(),query=(document.getElementById('report-search')?.value||'').trim().toLocaleLowerCase('pt-BR'),category=document.getElementById('report-filter-category')?.value||'',status=document.getElementById('report-filter-status')?.value||'';
+ const visible=all.filter(r=>{
+  const hay=[r.category,r.place,r.description,r.municipio].join(' ').toLocaleLowerCase('pt-BR');
+  return (!query||hay.includes(query))&&(!category||r.category===category)&&(!status||r.status===status);
+ });
+ const summary=document.getElementById('report-filter-summary');if(summary)summary.textContent='Exibindo '+visible.length+' de '+all.length+' ocorrência(s) do município do seu perfil.';
+ if(!visible.length){el.innerHTML='<div class="panel empty">🌿<br><b>'+(all.length?'Nenhuma ocorrência corresponde aos filtros.':'Nenhuma ocorrência registrada ainda.')+'</b><br>'+(all.length?'Experimente limpar ou alterar os filtros.':'Quando houver relatos no seu município, eles aparecerão aqui.')+'</div>';return}
+ el.innerHTML=[...visible].reverse().map(r=>{
+  const created=r.created?new Date(r.created).toLocaleString('pt-BR'):'Data não informada';
+  const statusClass=r.status==='Resolvida'?'green':r.status==='Em andamento'||r.status==='Em análise'?'blue':'';
+  return '<article class="report"><div style="display:flex;gap:12px;min-width:0"><div class="stat-icon">'+typeIcon(r.category)+'</div><div><b>'+escapeHtml(r.category)+'</b><div class="muted">'+escapeHtml(r.place||'Local não informado')+' · '+created+'</div><p style="margin:7px 0;font-size:12px;white-space:pre-wrap">'+escapeHtml(r.description)+'</p>'+(r.photo?'<img src="'+r.photo+'" alt="Foto do relato" style="max-width:180px;max-height:130px;border-radius:10px">':'')+(r.lat&&r.lng?'<div class="muted">📍 '+Number(r.lat).toFixed(5)+', '+Number(r.lng).toFixed(5)+'</div>':'')+'</div></div><div style="display:grid;gap:7px;min-width:125px"><span class="tag '+statusClass+'">'+escapeHtml(r.status||'Pendente')+'</span>'+(canDeleteOccurrence(r)?'<button class="secondary" data-delete="'+r.id+'">Excluir</button>':'<span class="muted" style="font-size:11px">Somente autor ou administração</span>')+'</div></article>';
+ }).join('');
+}
+['report-search','report-filter-category','report-filter-status'].forEach(id=>document.getElementById(id)?.addEventListener(id==='report-search'?'input':'change',renderReports));
+document.getElementById('report-filter-clear')?.addEventListener('click',()=>{['report-search','report-filter-category','report-filter-status'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=''});renderReports()});
 let reportsUnsubscribe=null;
 function startLiveReports(){
  if(!firestoreDb){console.warn('Firestore ainda não inicializado.');return}
