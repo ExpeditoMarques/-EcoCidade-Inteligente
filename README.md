@@ -2,85 +2,63 @@
 
 **Tecnologia que cuida do planeta.**
 
-O EcoCidade Inteligente é um protótipo de aplicativo web comunitário para incentivar a sustentabilidade, registrar ocorrências ambientais e visualizar relatos com localização em um mapa.
+O EcoCidade Inteligente é um protótipo de plataforma web comunitária para educação ambiental, registro de ocorrências e acompanhamento de informações por município.
 
-## ✨ Funcionalidades
+## Funcionalidades atuais
+- Central do cidadão e seleção de município.
+- Registro de ocorrências ambientais no Cloud Firestore.
+- Consulta de ocorrências do município selecionado para usuários com e-mail confirmado.
+- Mapa ambiental com coordenadas opcionais.
+- Filtros por categoria e situação.
+- Guia sustentável e ações comunitárias.
+- Perfil do cidadão.
+- Painel administrativo geral e municipal.
+- Conteúdo público publicado por município.
+- Interface responsiva e recursos de acessibilidade.
 
-- **Início:** atalhos para as principais áreas do projeto.
-- **Registro de ocorrências:** descrição de problemas ambientais, categoria e local aproximado.
-- **Localização opcional:** permite solicitar a localização do dispositivo, mediante autorização do usuário.
-- **Mapa ambiental:** exibe marcadores para ocorrências com coordenadas registradas.
-- **Lista de ocorrências:** consulta os relatos salvos no navegador.
-- **Guia ecológico:** dicas sobre reciclagem, economia de água, áreas verdes e prevenção de queimadas.
-- **Ações comunitárias:** sugestões de atividades de sustentabilidade.
-- **Layout responsivo:** interface adaptável a celulares e computadores.
+## Tecnologias
+- HTML5, CSS3 e JavaScript.
+- Firebase Authentication e Cloud Firestore.
+- Firebase Storage (regras preparadas para fotos de perfil).
+- Leaflet e OpenStreetMap.
+- GitHub Pages.
 
-## 🧰 Tecnologias
+## Endereço de demonstração
+https://expeditomarques.github.io/-EcoCidade-Inteligente/
 
-- HTML5
-- CSS3
-- JavaScript
-- [Leaflet](https://leafletjs.com/) para o mapa
-- [OpenStreetMap](https://www.openstreetmap.org/) para os dados de mapa
+## Configuração necessária no Firebase
+1. Ativar E-mail/senha em Firebase Authentication.
+2. Ativar e exigir verificação de e-mail.
+3. Criar documentos municipais em `municipios`, com `nome`, `uf` e `ativo`.
+4. Publicar `firestore.rules` em Firestore Database → Regras.
+5. Publicar `storage.rules` em Storage → Regras.
+6. Conferir permissões da conta administrativa e convites municipais.
+7. Testar com contas distintas antes de qualquer piloto.
 
-## 🚀 Como executar
+**Importante:** atualizar arquivos de regras no GitHub não publica automaticamente as regras no Firebase Console.
 
-### Opção 1 — Abrir no computador
+## Política atual de acesso
+- O cidadão precisa entrar com e-mail confirmado e ter perfil associado a município ativo para consultar e registrar ocorrências compartilhadas.
+- O cidadão consulta somente ocorrências cujo `municipioId` corresponde ao município do próprio perfil.
+- O administrador municipal consulta e gerencia somente ocorrências do município atribuído.
+- O administrador geral pode consultar os dados administrativos de todos os municípios.
+- O envio de uma ocorrência não significa encaminhamento oficial à prefeitura ou órgão de fiscalização.
+- Fotos anexadas ao formulário de ocorrência ainda não são armazenadas; o relato é salvo sem a imagem.
+- Pontos e conquistas são demonstrativos e ficam no armazenamento local. Não devem ser usados como classificação oficial até a validação migrar para um serviço confiável no servidor.
 
-1. Baixe ou clone este repositório.
-2. Abra o arquivo `index.html` em um navegador atualizado.
-3. Mantenha a conexão com a internet para carregar os recursos do mapa.
+## Testes antes de um piloto
+- Criar contas de teste distintas para Matões e Parnarama.
+- Confirmar os e-mails e selecionar municípios ativos.
+- Verificar que cada conta só consulta ocorrências do município do próprio perfil.
+- Tentar enviar ocorrência com município diferente e confirmar o bloqueio do Firestore.
+- Testar o acesso do administrador municipal e do administrador geral.
+- Verificar regras de fotos, convites, conteúdo público e perfil.
+- Não utilizar dados pessoais sensíveis nem coordenadas que exponham pessoas ou propriedades privadas.
 
-### Opção 2 — Publicar com GitHub Pages
+## Limitações e avisos
+Este projeto continua sendo um protótipo em validação técnica. Não é um canal oficial de denúncia, emergência ou fiscalização. Em situações urgentes, procure os serviços públicos competentes.
 
-1. Abra as configurações do repositório no GitHub.
-2. Acesse **Pages**.
-3. Em **Build and deployment**, selecione **Deploy from a branch**.
-4. Escolha a branch `main` e a pasta `/(root)`.
-5. Salve e aguarde a publicação.
+Não coloque senhas, chaves privadas ou credenciais de serviço nos arquivos públicos do repositório. A configuração web do Firebase não substitui as regras de segurança.
 
-Depois que o GitHub Pages estiver ativo, o endereço costuma seguir este formato:
-
-`https://expeditomarques.github.io/-EcoCidade-Inteligente/`
-
-## 📍 Como registrar uma ocorrência
-
-1. Abra a área **Registrar**.
-2. Selecione o tipo de problema ambiental.
-3. Informe o local aproximado e descreva o que aconteceu.
-4. Se desejar, clique em **Usar minha localização** e autorize o acesso no navegador.
-5. Clique em **Salvar relato**.
-6. Consulte o relato em **Ocorrências** e veja no **Mapa** os registros que têm coordenadas.
-
-A localização é opcional. Não se coloque em risco para registrar uma ocorrência.
-
-## ⚠️ Limitações atuais
-
-Este projeto é um **protótipo demonstrativo**:
-
-- Os registros são salvos no armazenamento local do navegador (`localStorage`).
-- Os relatos não são compartilhados entre usuários ou dispositivos.
-- Os registros não são enviados automaticamente à prefeitura, aos serviços de emergência ou a outros órgãos.
-- O Firebase, autenticação de usuários, banco de dados em nuvem e painel administrativo ainda não estão integrados.
-- O acesso à localização depende da permissão do usuário e do suporte do navegador; geralmente funciona melhor em HTTPS ou localhost.
-- O mapa e os recursos externos precisam de conexão com a internet.
-
-**Não use este protótipo como canal oficial para denúncias urgentes.** Em situações de risco, procure os serviços públicos competentes.
-
-## 🔒 Privacidade
-
-Antes de usar a localização, o navegador deve solicitar autorização. O usuário pode optar por não compartilhar coordenadas. Como os dados são armazenados localmente, limpar os dados do site ou do navegador pode apagar os relatos salvos.
-
-Não registre informações pessoais sensíveis nas descrições.
-
-## 🌱 Objetivo
-
-Promover a participação comunitária, a educação ambiental e a conscientização sobre práticas sustentáveis por meio de uma interface simples e acessível.
-
-## 📄 Licença
-
-Nenhuma licença específica foi definida ainda. Consulte o responsável pelo projeto antes de reutilizar ou redistribuir o código.
-
----
-
-Desenvolvido como protótipo comunitário de sustentabilidade.
+## Licença
+Nenhuma licença específica foi definida. Consulte o responsável pelo projeto antes de reutilizar ou redistribuir o código.
