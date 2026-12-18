@@ -289,12 +289,13 @@
 <link rel="stylesheet" href="./redesign-ocorrencias.css?v=5">
 </head>
 <body>
-<div id="municipality-onboarding" hidden role="dialog" aria-modal="true" aria-labelledby="municipality-title"><form class="municipality-dialog" id="municipality-onboarding-form"><div class="eyebrow">Bem-vindo ao EcoCidade</div><h2 id="municipality-title">Qual é a sua cidade?</h2><p>Informe o município onde você mora. Assim, mostraremos as ocorrências ambientais da sua cidade, sem misturar os registros de outros municípios.</p><label class="field"><span style="font-weight:800;font-size:12px">Cidade onde você mora</span><input id="municipality-onboarding-city" maxlength="100" required autocomplete="address-level2" placeholder="Ex.: Parnarama"></label><button class="primary" type="submit">Continuar para minha cidade</button></form></div>
+<div id="municipality-onboarding" hidden role="dialog" aria-modal="true" aria-labelledby="municipality-title"><form class="municipality-dialog" id="municipality-onboarding-form"><div class="eyebrow">Bem-vindo ao EcoCidade</div><h2 id="municipality-title">Escolha seu município</h2><p>Selecione sua cidade na lista de municípios disponíveis. As ocorrências e os conteúdos serão filtrados conforme sua escolha.</p><label class="field"><span style="font-weight:800;font-size:12px">Municípios disponíveis (ordem alfabética)</span><select id="municipality-onboarding-city" required><option value="">Carregando municípios…</option></select></label><p class="muted" id="municipality-onboarding-message" aria-live="polite">A lista é carregada dos municípios cadastrados na plataforma.</p><button class="primary" type="submit">Continuar para minha cidade</button></form></div>
 <div class="app">
 <aside class="sidebar">
   <div class="brand"><div class="logo brand-mark" aria-label="Logo EcoCidade Inteligente" role="img"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="ecoBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#25c66a"/><stop offset="1" stop-color="#087c91"/></linearGradient><linearGradient id="ecoLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d5ff8d"/><stop offset="1" stop-color="#20b65a"/></linearGradient></defs><circle cx="32" cy="32" r="31" fill="url(#ecoBg)"/><circle cx="32" cy="32" r="27" fill="none" stroke="#ffffff" stroke-opacity=".25"/><circle cx="44" cy="15" r="5" fill="#ffe875"/><path d="M12 43h40v8H12z" fill="#b7f4ed"/><path d="M16 34h8v9h-8zm11-8h9v17h-9zm12 4h8v13h-8z" fill="#e8fbff"/><path d="M14 27C15 14 29 8 39 10 36 23 27 32 14 27Z" fill="url(#ecoLeaf)"/><path d="M14 27c8-2 15-7 22-14" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/><path d="M20 39c-1-10 7-17 17-18 1 10-6 18-17 18Z" fill="#48df82"/><path d="M21 38l12-13" stroke="#eaffd5" stroke-width="2" stroke-linecap="round"/><path d="M10 53c9-4 15-2 22 0s13 2 22-1" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-linecap="round"/></svg></div><div><strong>EcoCidade<br><span class="brand-intel">Inteligente</span></strong><small>Tecnologia que cuida do planeta</small></div></div>
   <div><div class="navlabel">Menu principal</div><nav class="nav" aria-label="Menu principal">
     <button class="active" data-view="inicio"><span class="ico">⌂</span>Início</button>
+    <button data-view="central"><span class="ico">▦</span>Central do cidadão</button>
     <button data-view="mapa"><span class="ico">⌖</span>Mapa ambiental</button>
     <button data-view="registrar"><span class="ico">⊕</span>Registrar ocorrência</button>
     <button data-view="ocorrencias"><span class="ico">▤</span>Ocorrências</button>
@@ -333,6 +334,26 @@
     <div class="photo" style="background-image:url('https://images.unsplash.com/photo-1497250681960-ef046c08a56e?auto=format&fit=crop&w=500&q=80')"><span>Plante mais verde</span></div>
     <div class="photo" style="background-image:url('https://images.unsplash.com/photo-1532996122724-e3c354a0b15b?auto=format&fit=crop&w=500&q=80')"><span>Recicle corretamente</span></div>
   </div>
+</section>
+<section class="view" id="view-central">
+  <div class="section-title" style="margin-top:0"><div><div class="eyebrow">Seu espaço na comunidade</div><h2 style="font-size:25px;margin-top:5px">Central do cidadão</h2><p>Acesse seus serviços, acompanhe sua participação e personalize sua cidade.</p></div></div>
+  <section class="citizen-welcome panel"><div><span class="eyebrow">MEU MUNICÍPIO</span><h2 id="citizen-city-name">Selecione seu município</h2><p id="citizen-city-description">As informações serão organizadas conforme o município escolhido.</p></div><button class="secondary" id="change-municipality" type="button">Trocar município</button></section>
+  <div class="stats citizen-hub-stats">
+    <article class="stat"><div class="stat-top">Ocorrências da cidade <span class="stat-icon">📍</span></div><div class="stat-num" id="hub-city-reports">0</div><div class="stat-foot">Relatos compartilhados no município</div></article>
+    <article class="stat"><div class="stat-top">Resolvidas <span class="stat-icon">✓</span></div><div class="stat-num" id="hub-resolved">0</div><div class="stat-foot">Problemas com solução registrada</div></article>
+    <article class="stat"><div class="stat-top">Meus relatos <span class="stat-icon">📝</span></div><div class="stat-num" id="hub-my-reports">0</div><div class="stat-foot">Registros vinculados à sua conta</div></article>
+    <article class="stat"><div class="stat-top">Meus pontos <span class="stat-icon">🌱</span></div><div class="stat-num" id="hub-points">0</div><div class="stat-foot">Pontos nos desafios ambientais</div></article>
+  </div>
+  <div class="citizen-hub-grid">
+    <button class="citizen-hub-card" data-go="registrar"><span>⚠️</span><b>Registrar ocorrência</b><small>Comunique um problema ambiental.</small></button>
+    <button class="citizen-hub-card" data-go="ocorrencias"><span>📋</span><b>Acompanhar ocorrências</b><small>Consulte os relatos da sua cidade.</small></button>
+    <button class="citizen-hub-card" data-go="mapa"><span>🗺️</span><b>Mapa ambiental</b><small>Veja os pontos com localização.</small></button>
+    <button class="citizen-hub-card" data-go="guia"><span>🌿</span><b>Guia sustentável</b><small>Consulte orientações do município.</small></button>
+    <button class="citizen-hub-card" data-go="acoes"><span>🤝</span><b>Ações comunitárias</b><small>Encontre formas de participar.</small></button>
+    <button class="citizen-hub-card" data-go="conquistas"><span>🏅</span><b>Desafios e conquistas</b><small>Aprenda e acumule pontos.</small></button>
+    <button class="citizen-hub-card" data-go="perfil"><span>👤</span><b>Meu perfil</b><small>Atualize seus dados e sua foto.</small></button>
+  </div>
+  <section class="panel" style="margin-top:16px"><div class="panel-head"><div><h2>Atividade recente</h2><span class="muted">Últimos registros do seu município</span></div><button class="secondary" data-go="ocorrencias">Ver todas</button></div><div id="hub-recent-list" class="issue-list"></div></section>
 </section>
 <section class="view" id="view-registrar">
   <div class="section-title" style="margin-top:0"><div><div class="eyebrow">Faça sua parte</div><h2 style="font-size:25px;margin-top:5px">Registrar ocorrência</h2><p>Ajude a identificar problemas ambientais na sua região.</p></div></div>
@@ -540,6 +561,7 @@ async function initFirebase(){
   firebaseAuth.onAuthStateChanged(async user=>{
    const admin=await refreshAdminClaim(user);updateAuthUI(user,admin);
    if(user){try{await loadRemoteProfile(user);if(user.emailVerified)await syncRemoteProfile(user)}catch(e){console.warn('Perfil ainda não sincronizado:',e)}}
+   await loadAvailableMunicipalities();
    showMunicipalityOnboarding();
    await loadCloudReports();
    startPublicContentListener();
@@ -651,16 +673,38 @@ const ECO_POINTS_KEY='ecocidade-points-v1';
 
 
 const STORE='ecocidade-reports-v2', PROFILE='ecocidade-profile-v1', INTEREST='ecocidade-interest-v1';
-let reports=load(STORE,[]), profile=load(PROFILE,{name:'',city:''}), interests=load(INTEREST,[]), maps={}, userPosition=null;
+let reports=load(STORE,[]), profile=load(PROFILE,{name:'',city:''}), interests=load(INTEREST,[]), maps={}, userPosition=null, availableMunicipalities=[];
 function normalizeMunicipality(value){return String(value||'').replace(/\s*-\s*[A-Z]{2}$/i,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLocaleLowerCase('pt-BR')}
 function getCitizenReports(){const city=normalizeMunicipality(profile.city);return city?reports.filter(r=>normalizeMunicipality(r.municipio||r.municipioNome)===city):[]}
-function showMunicipalityOnboarding(){const modal=document.getElementById('municipality-onboarding');if(!modal||normalizeMunicipality(profile.city))return;modal.hidden=false;document.getElementById('municipality-onboarding-city')?.focus()}
-function saveMunicipality(value){const city=String(value||'').trim();if(!city)return false;profile={...profile,city};localStorage.setItem(PROFILE,JSON.stringify(profile));const field=document.getElementById('profile-city');if(field)field.value=city;const modal=document.getElementById('municipality-onboarding');if(modal)modal.hidden=true;render();return true}
-document.getElementById('municipality-onboarding-form')?.addEventListener('submit',async e=>{e.preventDefault();const city=document.getElementById('municipality-onboarding-city').value;if(!saveMunicipality(city))return;if(authUser?.emailVerified&&firestoreDb){try{await syncRemoteProfile(authUser)}catch(err){console.warn('Cidade salva neste navegador; sincronização pendente.',err)}}});
+function renderMunicipalityOptions(){
+ const select=document.getElementById('municipality-onboarding-city');if(!select)return;
+ const current=normalizeMunicipality(profile.city);
+ select.innerHTML='<option value="">Selecione seu município</option>'+availableMunicipalities.map(m=>'<option value="'+escapeHtml(m.id)+'" '+(normalizeMunicipality(m.nome)===current?'selected':'')+'>'+escapeHtml(m.nome)+(m.uf?' - '+escapeHtml(m.uf):'')+'</option>').join('');
+ if(!availableMunicipalities.length)select.innerHTML='<option value="">Nenhum município disponível</option>';
+}
+async function loadAvailableMunicipalities(){
+ if(!firestoreDb)return;
+ try{
+  const snap=await firestoreDb.collection('municipios').get();
+  availableMunicipalities=snap.docs.map(d=>({id:d.id,...d.data()})).filter(m=>m.ativo!==false&&String(m.nome||'').trim()).sort((a,b)=>(a.nome||'').localeCompare(b.nome||'','pt-BR',{sensitivity:'base'}));
+  renderMunicipalityOptions();
+  const reportSelect=document.getElementById('report-municipality');
+  if(reportSelect){
+   const previous=reportSelect.value;
+   reportSelect.innerHTML='<option value="">Selecione o município</option>'+availableMunicipalities.map(m=>'<option value="'+escapeHtml(m.id)+'">'+escapeHtml(m.nome)+(m.uf?' - '+escapeHtml(m.uf):'')+'</option>').join('');
+   if(previous&&availableMunicipalities.some(m=>m.id===previous))reportSelect.value=previous;
+   else {const match=availableMunicipalities.find(m=>normalizeMunicipality(m.nome)===normalizeMunicipality(profile.city));if(match)reportSelect.value=match.id;}
+  }
+ }catch(err){console.error('Falha ao carregar municípios disponíveis:',err);const select=document.getElementById('municipality-onboarding-city');if(select)select.innerHTML='<option value="">Não foi possível carregar. Tente novamente.</option>'}
+}
+function showMunicipalityOnboarding(force=false){const modal=document.getElementById('municipality-onboarding');if(!modal||(!force&&normalizeMunicipality(profile.city)))return;renderMunicipalityOptions();modal.hidden=false;document.getElementById('municipality-onboarding-city')?.focus()}
+function saveMunicipality(value){const item=availableMunicipalities.find(m=>m.id===value);if(!item)return false;profile={...profile,city:item.nome,cityId:item.id};localStorage.setItem(PROFILE,JSON.stringify(profile));const field=document.getElementById('profile-city');if(field)field.value=item.nome;const modal=document.getElementById('municipality-onboarding');if(modal)modal.hidden=true;render();renderCitizenHub();return true}
+document.getElementById('municipality-onboarding-form')?.addEventListener('submit',async e=>{e.preventDefault();const cityId=document.getElementById('municipality-onboarding-city').value;if(!saveMunicipality(cityId)){const msg=document.getElementById('municipality-onboarding-message');if(msg)msg.textContent='Selecione um município válido da lista.';return}if(authUser?.emailVerified&&firestoreDb){try{await syncRemoteProfile(authUser)}catch(err){console.warn('Cidade salva neste navegador; sincronização pendente.',err)}}});
+document.getElementById('change-municipality')?.addEventListener('click',()=>showMunicipalityOnboarding(true));
 function load(k,fallback){try{return JSON.parse(localStorage.getItem(k))??fallback}catch{return fallback}}
 function save(){localStorage.setItem(STORE,JSON.stringify(reports))}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-const labels={inicio:'Início',mapa:'Mapa ambiental',registrar:'Registrar ocorrência',ocorrencias:'Ocorrências',guia:'Guia sustentável',acoes:'Ações comunitárias',perfil:'Meu perfil',admin:'Administração',conquistas:'Pontos e conquistas'};
+const labels={inicio:'Início',central:'Central do cidadão',mapa:'Mapa ambiental',registrar:'Registrar ocorrência',ocorrencias:'Ocorrências',guia:'Guia sustentável',acoes:'Ações comunitárias',perfil:'Meu perfil',admin:'Administração',conquistas:'Pontos e conquistas'};
 function go(view){
  if(!labels[view])return;
  if(['acoes','conquistas'].includes(view)&&(!authUser||!authUser.emailVerified||!profile.name?.trim()||!profile.city?.trim())){
@@ -679,6 +723,7 @@ function go(view){
  document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
  const crumb=document.getElementById('crumb-title');
  if(crumb)crumb.textContent=labels[view];
+ if(view==='central')renderCitizenHub();
  if(view==='mapa')setTimeout(()=>{initMap('full-map');maps['full-map']?.invalidateSize();renderMap()},250);
  if(view==='inicio')setTimeout(()=>{initMap('mini-map');maps['mini-map']?.invalidateSize();renderMap()},250);
  if(view==='ocorrencias')renderReports();
@@ -689,7 +734,16 @@ function go(view){
  window.scrollTo({top:0,behavior:'smooth'});
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go],[data-view]');if(b)go(b.dataset.go||b.dataset.view)});
-function render(){const visible=getCitizenReports();document.getElementById('stat-total').textContent=visible.length;document.getElementById('stat-resolved').textContent=visible.filter(r=>r.status==='Resolvida').length;document.getElementById('stat-progress').textContent=visible.filter(r=>r.status==='Em andamento'||r.status==='Em análise').length;document.getElementById('stat-pending').textContent=visible.filter(r=>r.status==='Pendente').length;renderRecent();renderReports();renderMap();renderProfileCard()}
+function render(){const visible=getCitizenReports();renderCitizenHub();document.getElementById('stat-total').textContent=visible.length;document.getElementById('stat-resolved').textContent=visible.filter(r=>r.status==='Resolvida').length;document.getElementById('stat-progress').textContent=visible.filter(r=>r.status==='Em andamento'||r.status==='Em análise').length;document.getElementById('stat-pending').textContent=visible.filter(r=>r.status==='Pendente').length;renderRecent();renderReports();renderMap();renderProfileCard()}
+function renderCitizenHub(){
+ const city=document.getElementById('citizen-city-name'),desc=document.getElementById('citizen-city-description');
+ if(city)city.textContent=profile.city||'Selecione seu município';
+ if(desc)desc.textContent=profile.city?'Você está visualizando informações de '+profile.city+'. Os registros de outras cidades ficam separados.':'Escolha um município para personalizar sua experiência.';
+ const rows=getCitizenReports(),mine=authUser?reports.filter(r=>r.ownerUid===authUser.uid):[],points=loadEcoPoints();
+ const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=String(value)};
+ set('hub-city-reports',rows.length);set('hub-resolved',rows.filter(r=>r.status==='Resolvida').length);set('hub-my-reports',mine.length);set('hub-points',Number(points.points)||0);
+ const list=document.getElementById('hub-recent-list');if(list)list.innerHTML=rows.slice().sort((a,b)=>new Date(b.created||0)-new Date(a.created||0)).slice(0,5).map(r=>'<div class="issue"><div class="issue-icon">'+typeIcon(r.category)+'</div><div class="issue-info"><b>'+escapeHtml(r.category||'Ocorrência ambiental')+'</b><small>'+escapeHtml(r.place||'Local não informado')+' · '+escapeHtml(r.status||'Pendente')+'</small></div></div>').join('')||'<div class="empty">Ainda não há ocorrências registradas neste município.</div>';
+}
 function renderImpactChart(){const el=document.getElementById('impact-chart');if(!el)return;const counts={};reports.forEach(r=>{const k=r.category||'Outros';counts[k]=(counts[k]||0)+1});const entries=Object.entries(counts).sort((a,b)=>b[1]-a[1]);if(!entries.length){el.innerHTML='<p class="muted">Registre ocorrências para visualizar os indicadores por categoria.</p>';return}const max=Math.max(1,...entries.map(x=>x[1]));el.innerHTML=entries.map(([name,n])=>'<div class="impact-row"><span>'+escapeHtml(name)+'</span><div class="impact-track" role="img" aria-label="'+escapeHtml(name)+': '+n+' ocorrência(s)"><div class="impact-bar" style="width:'+(n/max*100)+'%"></div></div><strong>'+n+'</strong></div>').join('')}
 
 // O painel só opera quando o token Firebase contém a custom claim admin=true.
@@ -1000,7 +1054,7 @@ if(installButton)installButton.addEventListener('click',async()=>{if(!installPro
 window.addEventListener('appinstalled',()=>{if(installButton)installButton.hidden=true});
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Modo offline indisponível',err)));
 
-try{const sourceLogo=document.querySelector('.sidebar .brand-mark');const mobileLogo=document.getElementById('mobile-brand-logo');if(sourceLogo&&mobileLogo){const clone=sourceLogo.cloneNode(true);clone.classList.add('mobile-logo-mark');clone.removeAttribute('aria-label');clone.removeAttribute('role');mobileLogo.replaceChildren(clone)}initMap('mini-map');render();loadCloudReports();loadReportMunicipalities();startCommunityActionsListener();renderInterests();if(profile.name)document.querySelector('.avatar').textContent=profile.name.charAt(0).toUpperCase()}catch(e){console.warn('Mapa indisponível',e)}
+try{const sourceLogo=document.querySelector('.sidebar .brand-mark');const mobileLogo=document.getElementById('mobile-brand-logo');if(sourceLogo&&mobileLogo){const clone=sourceLogo.cloneNode(true);clone.classList.add('mobile-logo-mark');clone.removeAttribute('aria-label');clone.removeAttribute('role');mobileLogo.replaceChildren(clone)}initMap('mini-map');render();loadCloudReports();loadAvailableMunicipalities();startCommunityActionsListener();renderInterests();if(profile.name)document.querySelector('.avatar').textContent=profile.name.charAt(0).toUpperCase()}catch(e){console.warn('Mapa indisponível',e)}
 </script>
 </body></html>
 
