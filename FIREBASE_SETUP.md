@@ -1,29 +1,64 @@
-# Migração do EcoCidade Inteligente para Firebase
+# Configuração e segurança do Firebase — EcoCidade Inteligente
 
-O arquivo `index.html` foi atualizado para usar Firebase Authentication e Cloud Firestore, removendo a dependência de Supabase no código do site.
+O site utiliza Firebase Authentication e Cloud Firestore. Siga os passos abaixo para aplicar a política de segurança.
 
-- Coleção de ocorrências: `ocorrencias`
-- Coleção de perfis: `perfis/{uid}`
-- Login: Firebase Authentication com e-mail/senha
-- Criação de ocorrência: exige usuário autenticado
-- Leitura de ocorrências: pública
-- Alteração/exclusão de ocorrências: exige a custom claim `admin: true`
+## 1. Authentication
+1. Abra Firebase Console → Authentication → Sign-in method.
+2. Habilite E-mail/senha.
+3. Mantenha a verificação de e-mail obrigatória para envio e consulta de ocorrências compartilhadas.
+4. Cadastre contas de teste e confirme os endereços de e-mail.
 
-## Configuração obrigatória no Firebase Console
+## 2. Municípios
+A coleção `municipios` deve conter documentos com IDs estáveis e os campos `nome`, `uf` e `ativo` (booleano). O site lista apenas municípios ativos. O documento escolhido é salvo como `municipioId` no perfil do cidadão.
 
-1. Em **Authentication → Método de login**, habilite **E-mail/senha**. Até isso ser ativado, login e cadastro não funcionarão.
-2. Em **Firestore Database → Regras**, copie o conteúdo do arquivo `firestore.rules` e clique em **Publicar**.
-3. Crie a conta `expeditomar28@gmail.com` em Authentication, se ainda não existir.
-4. A conta administrativa precisa receber a custom claim `admin: true` por um ambiente confiável usando o Firebase Admin SDK. Depois, saia e entre novamente no site para renovar o token.
+## 3. Publicar regras do Firestore
+1. Abra Firebase Console → Firestore Database → Regras.
+2. Copie integralmente o conteúdo de `firestore.rules`.
+3. Confira se está no projeto `ecocidade-inteligente` e clique em Publicar.
+4. Fazer commit do arquivo no GitHub não publica as regras no Firebase.
 
-## Segurança do administrador
+### Política de ocorrências
+- Exige conta autenticada e e-mail confirmado para criar ocorrências.
+- O perfil precisa ter `municipioId` válido e ativo.
+- A ocorrência só pode ser criada para o município vinculado ao perfil.
+- A leitura de cidadãos é limitada ao município do próprio perfil.
+- Administradores municipais ficam limitados à atribuição em `adminAssignments/{uid}`.
+- O administrador geral pode consultar todos os municípios.
+- O autor pode excluir a própria ocorrência; administradores podem excluir conforme seu escopo.
+- A administração só pode alterar o status e a data de atualização, sem reescrever o relato original.
 
-Nunca coloque credenciais de conta de serviço, chaves privadas ou Firebase Admin SDK no `index.html`, em arquivos públicos do GitHub ou no navegador. A custom claim não pode ser concedida pelo próprio usuário no site. Ela deve ser configurada por um administrador do projeto, em ambiente confiável, após conferir o usuário correto.
+### Perfil
+O documento `perfis/{uid}` contém `nome`, `cidade`, `municipioId`, `email`, `fotoURL` e `atualizadoEm`. O cidadão pode ler e editar apenas o próprio perfil. O município precisa existir e estar ativo.
 
-## Limitações desta primeira etapa
+### Pontuação
+A coleção `userStats` não aceita gravações do navegador. Os pontos atuais são demonstrativos e ficam no armazenamento local. Para ranking confiável, será necessário implementar validação em Cloud Functions ou outro backend confiável usando Firebase Admin SDK.
 
-- Os relatos antigos que existiam somente em `localStorage` permanecem no navegador e não são enviados automaticamente ao Firestore.
-- Documentos de teste antigos com nomes de campos diferentes podem aparecer com dados parciais e não são convertidos automaticamente.
-- O formulário temporariamente não aceita fotos. Para reativar fotos, configure Firebase Storage e regras próprias.
-- Publicar `firestore.rules` no GitHub não publica as regras no Firebase. Elas devem ser aplicadas no Console do Firebase ou via Firebase CLI.
-- Para reduzir abuso antes de abrir amplamente ao público, configure Firebase App Check e considere controles adicionais contra spam.
+## 4. Publicar regras do Storage
+1. Abra Firebase Console → Storage → Regras.
+2. Copie integralmente o conteúdo de `storage.rules`.
+3. Clique em Publicar.
+
+As regras de `profile-photos/{uid}/{fileName}` limitam leitura e escrita ao dono da conta e ao administrador geral; uploads permitidos têm até 2 MB e tipos JPEG, PNG ou WebP. O formulário de ocorrência ainda não faz upload de fotos.
+
+## 5. Administração municipal
+- A atribuição fica em `adminAssignments/{uid}`.
+- Convites ficam em `adminInvites/{token}`, expiram em 48 horas e são de uso único.
+- Convites direcionados por e-mail só podem ser resgatados pela conta correspondente.
+- Nunca compartilhe tokens de convite publicamente.
+
+## 6. Checklist de validação após publicar as regras
+1. Conta confirmada de Matões: selecionar Matões, consultar ocorrências e registrar uma ocorrência.
+2. Conta confirmada de Parnarama: selecionar Parnarama e confirmar que não recebe relatos de Matões.
+3. Tentar enviar ocorrência para município diferente do perfil: deve ser recusada pelo Firestore.
+4. Conta não confirmada: não deve consultar nem criar ocorrências compartilhadas.
+5. Administrador municipal: deve consultar e alterar status somente no município atribuído.
+6. Administrador geral: deve consultar os dois municípios.
+7. Tentar gravar `userStats` diretamente pelo navegador: deve ser recusado.
+8. Tentar ler ou gravar foto de perfil de outra conta: deve ser recusado.
+
+## 7. Cuidados
+- Não publicar senhas, service-account JSON ou chaves privadas no GitHub.
+- A chave pública de configuração Firebase não substitui as regras de segurança.
+- Não usar o protótipo como canal oficial de emergência ou fiscalização.
+- Fazer backup dos dados antes de mudanças estruturais.
+- Regras no GitHub e regras efetivamente publicadas no Firebase são operações separadas.
