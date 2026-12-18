@@ -467,6 +467,7 @@
 <section class="view" id="view-acoes">
   <div class="section-title" style="margin-top:0"><div><div class="eyebrow">Participe da transformação</div><h2 style="font-size:25px;margin-top:5px">Ações comunitárias</h2><p>Descubra iniciativas ambientais e registre seu interesse em participar.</p></div></div>
   <div id="public-content-acoes" class="guide-grid" aria-live="polite"></div>
+  <div id="live-community-actions" class="guide-grid" aria-live="polite"></div>
   <div class="guide-grid" id="community-actions">
     <article class="feature"><div class="feature-body"><div style="font-size:30px">♻️</div><h3>Mutirão de limpeza</h3><p>Mobilização comunitária para recolher resíduos em espaços públicos, respeitando as orientações de segurança e descarte.</p><button class="primary action-interest" type="button" data-action="Mutirão de limpeza">Tenho interesse</button></div></article>
     <article class="feature"><div class="feature-body"><div style="font-size:30px">🌳</div><h3>Plantio e cuidado de árvores</h3><p>Iniciativas de arborização com espécies adequadas e acompanhamento das mudas plantadas.</p><button class="primary action-interest" type="button" data-action="Plantio e cuidado de árvores">Tenho interesse</button></div></article>
@@ -920,8 +921,17 @@ function renderMap(){
 }
 document.getElementById('refresh-map').addEventListener('click',()=>{initMap('full-map');renderMap();maps['full-map']?.invalidateSize()});
 document.getElementById('locate-me').addEventListener('click',locateUser);
-document.querySelectorAll('.action-interest').forEach(b=>b.addEventListener('click',()=>{const name=b.dataset.action;if(!interests.includes(name))interests.push(name);localStorage.setItem(INTEREST,JSON.stringify(interests));renderInterests();b.textContent='✓ Interesse registrado';setTimeout(()=>b.textContent='Tenho interesse',1400)}));
+document.addEventListener('click',e=>{const b=e.target.closest('.action-interest');if(!b)return;const name=b.dataset.action;if(!name)return;if(!interests.includes(name))interests.push(name);localStorage.setItem(INTEREST,JSON.stringify(interests));renderInterests();b.textContent='✓ Interesse registrado';b.disabled=true;renderAchievements()});
 function renderInterests(){const el=document.getElementById('interest-list');if(el)el.innerHTML=interests.length?interests.map(x=>'• '+escapeHtml(x)).join('<br>'):'Você ainda não marcou interesse em uma ação.'}
+let communityActionsUnsubscribe=null;
+function startCommunityActionsListener(){
+ if(!firestoreDb||communityActionsUnsubscribe)return;
+ communityActionsUnsubscribe=firestoreDb.collection('acoesComunitarias').onSnapshot(snap=>{
+  const el=document.getElementById('live-community-actions');if(!el)return;
+  const items=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>String(x.status||'Ativa').toLowerCase()!=='cancelada');
+  el.innerHTML=items.length?items.map(x=>'<article class="feature"><div class="feature-body"><div style="font-size:28px">🤝</div><h3>'+escapeHtml(x.titulo||'Ação comunitária')+'</h3><p>'+escapeHtml(x.descricao||'')+'</p>'+(x.data?'<p class="muted">📅 '+escapeHtml(x.data)+'</p>':'')+'<span class="tag green">'+escapeHtml(x.status||'Ativa')+'</span><p><button class="primary action-interest" type="button" data-action="'+escapeHtml(x.titulo||x.id)+'">Tenho interesse</button></p></div></article>').join(''):'';
+ },err=>console.warn('Não foi possível carregar as ações comunitárias.',err));
+}
 function renderProfileCard(){
  const name=profile?.name?.trim()||'Visitante do EcoCidade',city=profile?.city?.trim()||'Defina sua cidade ou comunidade';
  const nameEl=document.getElementById('profile-display-name'),cityEl=document.getElementById('profile-display-city'),placeholder=document.getElementById('profile-photo-placeholder'),photo=document.getElementById('profile-photo-display'),state=document.getElementById('profile-account-state');
@@ -978,7 +988,7 @@ if(installButton)installButton.addEventListener('click',async()=>{if(!installPro
 window.addEventListener('appinstalled',()=>{if(installButton)installButton.hidden=true});
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Modo offline indisponível',err)));
 
-try{const sourceLogo=document.querySelector('.sidebar .brand-mark');const mobileLogo=document.getElementById('mobile-brand-logo');if(sourceLogo&&mobileLogo){const clone=sourceLogo.cloneNode(true);clone.classList.add('mobile-logo-mark');clone.removeAttribute('aria-label');clone.removeAttribute('role');mobileLogo.replaceChildren(clone)}initMap('mini-map');render();loadCloudReports();loadReportMunicipalities();if(profile.name)document.querySelector('.avatar').textContent=profile.name.charAt(0).toUpperCase()}catch(e){console.warn('Mapa indisponível',e)}
+try{const sourceLogo=document.querySelector('.sidebar .brand-mark');const mobileLogo=document.getElementById('mobile-brand-logo');if(sourceLogo&&mobileLogo){const clone=sourceLogo.cloneNode(true);clone.classList.add('mobile-logo-mark');clone.removeAttribute('aria-label');clone.removeAttribute('role');mobileLogo.replaceChildren(clone)}initMap('mini-map');render();loadCloudReports();loadReportMunicipalities();startCommunityActionsListener();renderInterests();if(profile.name)document.querySelector('.avatar').textContent=profile.name.charAt(0).toUpperCase()}catch(e){console.warn('Mapa indisponível',e)}
 </script>
 </body></html>
 
