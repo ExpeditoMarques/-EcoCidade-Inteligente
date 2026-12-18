@@ -5,6 +5,7 @@
 <meta name="theme-color" content="#075b45"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><meta name="description" content="EcoCidade Inteligente — tecnologia que cuida do planeta.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <title>EcoCidade Inteligente</title>
+<link rel="stylesheet" href="./experience-pages.css">
 
 <style>
 :root{color-scheme:light;--forest:#032f29;--forest2:#075746;--green:#07845b;--lime:#a7ed59;--blue:#1686c9;--ink:#123d35;--muted:#66827a;--line:#e2eee8;--paper:#eff6f3;--white:#fff;--shadow:0 8px 25px #103d2b12;--radius:18px}
@@ -414,7 +415,26 @@
   </div>
 </section>
 <section class="view" id="view-perfil">
-  <div class="section-title" style="margin-top:0"><div><div class="eyebrow">Sua participação importa</div><h2 style="font-size:25px;margin-top:5px">Meu perfil</h2><p>Seu perfil fica associado à sua conta para você acessá-lo em outros dispositivos.</p></div></div>
+  <div class="profile-cover">
+    <div class="profile-cover-copy"><span class="eyebrow">ESPAÇO DO CIDADÃO</span><h1>Meu perfil</h1><p>Seu espaço para acompanhar sua participação na transformação ambiental da comunidade.</p></div>
+    <div class="profile-cover-art" aria-hidden="true">🌿</div>
+  </div>
+  <section class="profile-identity panel">
+    <div class="profile-photo-wrap">
+      <div class="profile-photo-placeholder" id="profile-photo-placeholder">E</div>
+      <img id="profile-photo-display" class="profile-photo-display" alt="Foto de perfil" hidden>
+      <label class="profile-photo-edit" for="profile-photo-input" title="Escolher foto de perfil">📷</label>
+      <input id="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+    </div>
+    <div class="profile-identity-copy"><span class="profile-kicker">PERFIL DA COMUNIDADE</span><h2 id="profile-display-name">Visitante do EcoCidade</h2><p id="profile-display-city">Defina sua cidade ou comunidade</p><span class="profile-account-state" id="profile-account-state">Visitante</span></div>
+    <div class="profile-photo-actions"><button class="secondary" id="profile-photo-upload" type="button">Enviar foto</button><small>JPG, PNG ou WebP · até 2 MB</small><p id="profile-photo-message" class="muted" role="status"></p></div>
+  </section>
+  <div class="profile-stat-grid">
+    <article class="profile-stat"><span>📍</span><b id="profile-report-count">0</b><small>Ocorrências enviadas</small></article>
+    <article class="profile-stat"><span>🌱</span><b id="profile-points-count">0</b><small>Pontos ambientais</small></article>
+    <article class="profile-stat"><span>🏅</span><b id="profile-badges-count">0</b><small>Conquistas</small></article>
+  </div>
+  <div class="section-title profile-section-title"><div><h2>Seus dados</h2><p>Atualize suas informações de identificação.</p></div></div>
   <section class="panel" style="margin-bottom:16px" aria-labelledby="visitor-account-title">
     <div class="panel-head"><div><h2 id="visitor-account-title">👤 Conta da comunidade</h2><span class="muted">Crie sua conta ou entre para vincular seus relatos.</span></div></div>
     <form id="profile-auth-form" class="form-grid">
@@ -514,7 +534,7 @@ document.getElementById('profile-auth-form')?.addEventListener('submit',async e=
 document.getElementById('visitor-login')?.addEventListener('click',async()=>{if(!firebaseAuth)return;const email=document.getElementById('visitor-email').value.trim(),password=document.getElementById('visitor-password').value;if(!email||!password){visitorAuthMessage.textContent='Preencha e-mail e senha para entrar.';return}try{const c=await firebaseAuth.signInWithEmailAndPassword(email,password);await c.user.reload();if(!c.user.emailVerified){await c.user.sendEmailVerification();await firebaseAuth.signOut();visitorAuthMessage.textContent='Confirme seu e-mail pelo link enviado antes de entrar.';return}await loadRemoteProfile(c.user);updateVisitorAuthUI(c.user);visitorAuthMessage.textContent='Login realizado. Agora você pode enviar relatos vinculados à sua conta.'}catch(err){visitorAuthMessage.textContent=authErrorMessage(err)}});
 document.getElementById('visitor-logout')?.addEventListener('click',async()=>{if(firebaseAuth){await firebaseAuth.signOut();visitorAuthMessage.textContent='Você saiu da conta.';updateVisitorAuthUI(null)}});
 document.getElementById('visitor-reset')?.addEventListener('click',async()=>{if(!firebaseAuth)return;const email=document.getElementById('visitor-email').value.trim();if(!email){visitorAuthMessage.textContent='Digite seu e-mail primeiro.';return}try{await firebaseAuth.sendPasswordResetEmail(email);visitorAuthMessage.textContent='Se houver uma conta para esse endereço, você receberá um e-mail para redefinir a senha.'}catch(err){visitorAuthMessage.textContent=authErrorMessage(err)}});
-async function loadRemoteProfile(user){if(!firestoreDb||!user)return;try{const snap=await firestoreDb.collection('perfis').doc(user.uid).get();if(snap.exists){const d=snap.data();profile={name:d.nome||'',city:d.cidade||''};renderPublicContents();profilePhotoURL='';document.getElementById('profile-name').value=profile.name;document.getElementById('profile-city').value=profile.city;document.querySelector('.avatar').textContent=(profile.name||'E').charAt(0).toUpperCase()}const stats=await firestoreDb.collection('userStats').doc(user.uid).get();if(stats.exists){const cloud=stats.data(),local=loadEcoPoints();saveEcoPoints({...local,...cloud,points:Number(cloud.points)||0});renderAchievements()}renderMyReports()}catch(err){console.warn('Não foi possível carregar perfil/pontos remotos',err)}}
+async function loadRemoteProfile(user){if(!firestoreDb||!user)return;try{const snap=await firestoreDb.collection('perfis').doc(user.uid).get();if(snap.exists){const d=snap.data();profile={name:d.nome||'',city:d.cidade||''};renderPublicContents();profilePhotoURL=d.fotoURL||'';document.getElementById('profile-name').value=profile.name;document.getElementById('profile-city').value=profile.city;const headerAvatar=document.querySelector('.avatar');if(headerAvatar)headerAvatar.textContent=(profile.name||'E').charAt(0).toUpperCase();renderProfileCard()}const stats=await firestoreDb.collection('userStats').doc(user.uid).get();if(stats.exists){const cloud=stats.data(),local=loadEcoPoints();saveEcoPoints({...local,...cloud,points:Number(cloud.points)||0});renderAchievements()}renderMyReports()}catch(err){console.warn('Não foi possível carregar perfil/pontos remotos',err)}}
 
 
 initFirebase();
@@ -852,8 +872,38 @@ document.getElementById('refresh-map').addEventListener('click',()=>{initMap('fu
 document.getElementById('locate-me').addEventListener('click',locateUser);
 document.querySelectorAll('.action-interest').forEach(b=>b.addEventListener('click',()=>{const name=b.dataset.action;if(!interests.includes(name))interests.push(name);localStorage.setItem(INTEREST,JSON.stringify(interests));renderInterests();b.textContent='✓ Interesse registrado';setTimeout(()=>b.textContent='Tenho interesse',1400)}));
 function renderInterests(){const el=document.getElementById('interest-list');if(el)el.innerHTML=interests.length?interests.map(x=>'• '+escapeHtml(x)).join('<br>'):'Você ainda não marcou interesse em uma ação.'}
-function fillProfile(){document.getElementById('profile-name').value=profile.name||'';document.getElementById('profile-city').value=profile.city||''}
-document.getElementById('profile-form').addEventListener('submit',async e=>{e.preventDefault();const msg=document.getElementById('profile-message');const name=document.getElementById('profile-name').value.trim(),city=document.getElementById('profile-city').value.trim();if(!name||!city){msg.textContent='Preencha seu nome e cidade/comunidade.';return}profile={name,city};try{localStorage.setItem(PROFILE,JSON.stringify(profile));const modal=document.getElementById('municipality-onboarding');if(modal)modal.hidden=true;const avatar=document.querySelector('.avatar');if(avatar)avatar.textContent=(name||'E').charAt(0).toUpperCase();if(authUser&&authUser.emailVerified&&firestoreDb){await syncRemoteProfile(authUser);msg.textContent='Perfil salvo na sua conta e sincronizado.'}else{msg.textContent='Salvo neste navegador. Para sincronizar entre dispositivos, entre na sua conta e confirme o e-mail.'} }catch(err){console.error(err);msg.textContent='Não foi possível sincronizar. Confira as regras do Firebase.'}});
+function renderProfileCard(){
+ const name=profile?.name?.trim()||'Visitante do EcoCidade',city=profile?.city?.trim()||'Defina sua cidade ou comunidade';
+ const nameEl=document.getElementById('profile-display-name'),cityEl=document.getElementById('profile-display-city'),placeholder=document.getElementById('profile-photo-placeholder'),photo=document.getElementById('profile-photo-display'),state=document.getElementById('profile-account-state');
+ if(nameEl)nameEl.textContent=name;if(cityEl)cityEl.textContent=city;
+ if(placeholder)placeholder.textContent=(name==='Visitante do EcoCidade'?'E':name.charAt(0)).toUpperCase();
+ if(photo){if(profilePhotoURL){photo.src=profilePhotoURL;photo.hidden=false;if(placeholder)placeholder.hidden=true}else{photo.removeAttribute('src');photo.hidden=true;if(placeholder)placeholder.hidden=false}}
+ if(state)state.textContent=authUser?.emailVerified?'Conta verificada':'Perfil local';
+ const own=authUser?reports.filter(r=>r.ownerUid===authUser.uid).length:0;
+ const reportCount=document.getElementById('profile-report-count');if(reportCount)reportCount.textContent=String(own);
+ const points=loadEcoPoints(),pointEl=document.getElementById('profile-points-count');if(pointEl)pointEl.textContent=String(Number(points.points)||0);
+ const badgeCount=document.getElementById('profile-badges-count');if(badgeCount)badgeCount.textContent=String(Array.isArray(points.badges)?points.badges.length:0);
+}
+function fillProfile(){document.getElementById('profile-name').value=profile.name||'';document.getElementById('profile-city').value=profile.city||'';renderProfileCard()}
+document.getElementById('profile-photo-input')?.addEventListener('change',e=>{
+ const file=e.target.files?.[0],msg=document.getElementById('profile-photo-message');if(!file)return;
+ if(!/^image\/(jpeg|png|webp)$/i.test(file.type)||file.size>2*1024*1024){if(msg)msg.textContent='Escolha JPG, PNG ou WebP com até 2 MB.';e.target.value='';return}
+ const reader=new FileReader();reader.onload=()=>{const img=document.getElementById('profile-photo-display'),placeholder=document.getElementById('profile-photo-placeholder');if(img){img.src=reader.result;img.hidden=false}if(placeholder)placeholder.hidden=true;if(msg)msg.textContent='Prévia pronta. Clique em “Enviar foto” para salvar na sua conta.'};reader.readAsDataURL(file);
+});
+document.getElementById('profile-photo-upload')?.addEventListener('click',async()=>{
+ const input=document.getElementById('profile-photo-input'),file=input?.files?.[0],msg=document.getElementById('profile-photo-message'),btn=document.getElementById('profile-photo-upload');
+ if(!file){if(msg)msg.textContent='Escolha uma foto primeiro.';input?.click();return}
+ if(!authUser||!authUser.emailVerified||!firebaseStorage||!firestoreDb){if(msg)msg.textContent='Entre na sua conta e confirme o e-mail para salvar a foto com segurança.';return}
+ btn.disabled=true;if(msg)msg.textContent='Enviando foto…';
+ try{
+  const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+  const ref=firebaseStorage.ref().child('profile-photos/'+authUser.uid+'/avatar-'+Date.now()+'.'+ext);
+  await ref.put(file,{contentType:file.type});profilePhotoURL=await ref.getDownloadURL();
+  await syncRemoteProfile(authUser);renderProfileCard();if(msg)msg.textContent='Foto de perfil atualizada com sucesso.';
+ }catch(err){console.error('Falha ao enviar foto de perfil:',err);if(msg)msg.textContent='Não foi possível enviar a foto. Verifique sua conexão e as regras do armazenamento.'}
+ finally{btn.disabled=false}
+});
+document.getElementById('profile-form').addEventListener('submit',async e=>{e.preventDefault();const msg=document.getElementById('profile-message');const name=document.getElementById('profile-name').value.trim(),city=document.getElementById('profile-city').value.trim();if(!name||!city){msg.textContent='Preencha seu nome e cidade/comunidade.';return}profile={name,city};try{localStorage.setItem(PROFILE,JSON.stringify(profile));const modal=document.getElementById('municipality-onboarding');if(modal)modal.hidden=true;const avatar=document.querySelector('.avatar');if(avatar)avatar.textContent=(name||'E').charAt(0).toUpperCase();if(authUser&&authUser.emailVerified&&firestoreDb){await syncRemoteProfile(authUser);msg.textContent='Perfil salvo na sua conta e sincronizado.'}else{msg.textContent='Salvo neste navegador. Para sincronizar entre dispositivos, entre na sua conta e confirme o e-mail.'}renderProfileCard() }catch(err){console.error(err);msg.textContent='Não foi possível sincronizar. Confira as regras do Firebase.'}});
 
 // Conteúdo administrativo sincronizado com o Firestore (somente administrador autorizado).
 document.querySelectorAll('[data-admin-jump]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.adminJump)?.scrollIntoView({behavior:'smooth',block:'start'})));
