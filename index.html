@@ -556,13 +556,12 @@
   </div>
   <section class="profile-identity panel">
     <div class="profile-photo-wrap">
-      <div class="profile-photo-placeholder" id="profile-photo-placeholder">E</div>
+      <div class="profile-photo-placeholder" id="profile-photo-placeholder" role="img" aria-label="Avatar padrão do EcoCidade">🌱</div>
       <img id="profile-photo-display" class="profile-photo-display" alt="Foto de perfil" hidden>
-      <label class="profile-photo-edit" for="profile-photo-input" title="Escolher foto de perfil">📷</label>
       <input id="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
     </div>
     <div class="profile-identity-copy"><span class="profile-kicker">PERFIL DA COMUNIDADE</span><h2 id="profile-display-name">Visitante do EcoCidade</h2><p id="profile-display-city">Defina sua cidade ou comunidade</p><span class="profile-account-state" id="profile-account-state">Visitante</span></div>
-    <div class="profile-photo-actions"><button class="secondary" id="profile-photo-upload" type="button">Enviar foto</button><small>JPG, PNG ou WebP · até 2 MB</small><p id="profile-photo-message" class="muted" role="status"></p></div>
+    <div class="profile-photo-actions"><button class="secondary" id="profile-photo-upload" type="button">Selecionar foto</button><small>JPG, PNG ou WebP · até 2 MB</small><p id="profile-photo-message" class="muted" role="status"></p></div>
   </section>
   <div class="profile-stat-grid">
     <article class="profile-stat"><span>📍</span><b id="profile-report-count">0</b><small>Ocorrências enviadas</small></article>
@@ -1172,7 +1171,7 @@ function renderProfileCard(){
  const name=profile?.name?.trim()||'Visitante do EcoCidade',city=profile?.city?.trim()||'Defina sua cidade ou comunidade';
  const nameEl=document.getElementById('profile-display-name'),cityEl=document.getElementById('profile-display-city'),placeholder=document.getElementById('profile-photo-placeholder'),photo=document.getElementById('profile-photo-display'),state=document.getElementById('profile-account-state');
  if(nameEl)nameEl.textContent=name;if(cityEl)cityEl.textContent=city;
- if(placeholder)placeholder.textContent=(name==='Visitante do EcoCidade'?'E':name.charAt(0)).toUpperCase();
+ if(placeholder)placeholder.textContent='🌱';
  if(photo){if(profilePhotoURL){photo.src=profilePhotoURL;photo.hidden=false;if(placeholder)placeholder.hidden=true}else{photo.removeAttribute('src');photo.hidden=true;if(placeholder)placeholder.hidden=false}}
  if(state)state.textContent=authUser?.emailVerified?'Conta verificada':'Perfil local';
  const own=authUser?reports.filter(r=>r.ownerUid===authUser.uid).length:0;
