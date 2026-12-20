@@ -361,7 +361,10 @@
   <section class="panel"><form id="report-form" class="form-grid">
     <div class="field"><label for="report-municipality">Município da ocorrência *</label><select id="report-municipality" required><option value="">Carregando municípios…</option></select></div>
     <div class="field"><label for="category">Tipo de problema *</label><select id="category" required><option value="">Selecione uma categoria</option><option>Descarte irregular de lixo</option><option>Queimadas ou fumaça</option><option>Desperdício de água</option><option>Poluição de rio ou córrego</option><option>Esgoto ou saneamento</option><option>Falta de árvores ou área verde</option><option>Poluição do ar</option><option>Outro problema ambiental</option></select></div>
-    <div class="field"><label for="place">Local aproximado</label><input id="place" maxlength="120" placeholder="Ex.: rua, bairro ou ponto de referência"></div>
+    <div class="field"><label for="locality-zone">Tipo de localidade *</label><select id="locality-zone" required><option value="">Selecione</option><option value="urbana">Zona urbana — bairro</option><option value="rural">Zona rural — povoado/comunidade</option></select></div>
+    <div class="field"><label for="locality-name">Bairro ou povoado *</label><select id="locality-name" required disabled><option value="">Primeiro selecione o município e o tipo de localidade</option></select></div>
+    <div class="field" id="locality-other-wrap" hidden><label for="locality-other">Informe o nome da localidade *</label><input id="locality-other" maxlength="90" placeholder="Digite o nome do bairro ou povoado"></div>
+    <div class="field"><label for="locality-reference">Rua ou ponto de referência (opcional)</label><input id="locality-reference" maxlength="100" placeholder="Ex.: Rua das Flores, perto da escola"></div>
     <div class="field full"><label for="description">Descrição do problema *</label><textarea id="description" maxlength="1000" required placeholder="Conte o que aconteceu, quando percebeu e outros detalhes importantes..."></textarea><small class="muted">Não se coloque em risco para registrar uma ocorrência.</small></div>
     <div class="field full"><label>Localização no mapa (opcional)</label><div style="display:flex;gap:9px;flex-wrap:wrap"><button class="secondary" type="button" id="get-location">📍 Usar minha localização</button><button class="secondary" type="button" id="clear-location">Limpar localização</button></div><input id="coordinates" readonly placeholder="Nenhuma localização selecionada"><input type="hidden" id="latitude"><input type="hidden" id="longitude"></div>
     <div class="field full"><label for="photo">Foto (opcional)</label><input type="file" id="photo" accept="image/*"><small class="muted">A foto escolhida fica salva localmente no navegador; prefira imagens pequenas.</small><img id="photo-preview" alt="Prévia da foto" style="display:none;max-width:220px;max-height:160px;border-radius:12px"></div>
@@ -821,12 +824,50 @@ function startLiveReports(){
 }
 async function loadCloudReports(){startLiveReports()}
 async function loadReportMunicipalities(){const select=document.getElementById('report-municipality');if(!select)return;try{const snap=await firestoreDb.collection('municipios').get();const list=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.nome||'').localeCompare(b.nome||'','pt-BR'));select.innerHTML='<option value="">Selecione o município</option>'+list.map(m=>'<option value="'+escapeHtml(m.id)+'">'+escapeHtml(m.nome||'Município')+' - '+escapeHtml(m.uf||'')+'</option>').join('');if(!list.length)select.innerHTML='<option value="">Nenhum município cadastrado</option>'}catch(err){console.error('Falha ao carregar municípios',err);select.innerHTML='<option value="">Não foi possível carregar municípios</option>'}}
+// Listas iniciais de bairros e comunidades. Itens podem ser ampliados quando houver confirmação municipal.
+const localityCatalog={
+ 'parnarama':{
+  urbana:['Centro','Nova Parnarama','Agrovema','São Francisco','Redenção','Terra Nova','Chapadão','Alvorada'],
+  rural:["Paiol do Centro","Paiol do Rio","Olho D'Água do Noga","Brejinho do Ismael","Brejo de São Félix","Feitoria","Lagoa do Caminho","Canto Bom","Coités","Cajueiro","São José dos Patos","Cocalinho","Centro de Nazaré","Mata Virgem","Taboca","Canafístula","Bacabal","Tuari","Fazenda Nova","Baixão Grande","Flor do Tempo","Cocó dos Cardoso","Zinka","Bebedouro","Coqueiro","Patos","Matinha","São Domingos","São Romão","Buca"]
+ },
+ 'matoes':{
+  urbana:['Centro','Lagoa','Matadouro','Rubelândia','Alto da Seriema','Bela Vista','Mangueira','Oiteiro da Cruz','Alto Alegre','Antônio Alves','Taioba'],
+  urbanaReferencias:['Bacuri','Conjunto João Coutinho','Residencial Nova Matões I','Residencial Nova Matões II','Piçarreira'],
+  rural:['Santa Luzia','Barra da Ininga','União','Atoleiro','Santo Antônio','Novo Estado','Galos','Mucambo do Ferro','Mandacaru','Centro do Diamante','Pedreiras','Quilombo','Marinheiro','Sítio','Trabalhosa','Gentil Paraíso','São Vicente','Santa Teresa','Marajá','Nova Brasília','São Severino','Canto Alegre','Buritirana','Poços','Pindorama','Baixa de Coco','Santa Maria','Conceição I']
+ }
+};
+const localityZone=document.getElementById('locality-zone'),localitySelect=document.getElementById('locality-name'),localityOtherWrap=document.getElementById('locality-other-wrap'),localityOther=document.getElementById('locality-other');
+function populateOccurrenceLocalities(){
+ if(!localityZone||!localitySelect)return;
+ const municipality=availableMunicipalities.find(m=>m.id===document.getElementById('report-municipality').value);
+ const cityKey=normalizeMunicipality(municipality?.nome||'').replace(/\s+/g,'');
+ const zone=localityZone.value,catalog=localityCatalog[cityKey];
+ localitySelect.innerHTML='<option value="">Selecione a localidade</option>';
+ localitySelect.disabled=!catalog||!zone;
+ if(!catalog||!zone){localitySelect.innerHTML='<option value="">Selecione município e tipo de localidade</option>';localityOtherWrap.hidden=true;localityOther.required=false;return;}
+ const items=catalog[zone]||[];
+ items.forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=name;localitySelect.appendChild(option)});
+ if(zone==='urbana'&&catalog.urbanaReferencias?.length){
+  const group=document.createElement('optgroup');group.label='Outras denominações locais — confirmar com a Prefeitura';
+  catalog.urbanaReferencias.forEach(name=>{const option=document.createElement('option');option.value=name;option.textContent=name+' (a confirmar)';group.appendChild(option)});
+  localitySelect.appendChild(group);
+ }
+ const other=document.createElement('option');other.value='__outro__';other.textContent='Outro — não está na lista';localitySelect.appendChild(other);
+ localityOtherWrap.hidden=true;localityOther.required=false;localityOther.value='';
+}
+document.getElementById('report-municipality')?.addEventListener('change',()=>{localityZone.value='';populateOccurrenceLocalities()});
+localityZone?.addEventListener('change',populateOccurrenceLocalities);
+localitySelect?.addEventListener('change',()=>{const isOther=localitySelect.value==='__outro__';localityOtherWrap.hidden=!isOther;localityOther.required=isOther;if(!isOther)localityOther.value=''});
 document.getElementById('report-form').addEventListener('submit',async e=>{
  e.preventDefault();if(!authUser||!authUser.emailVerified){document.getElementById('form-message').textContent='Para enviar uma ocorrência vinculada ao seu perfil, entre e confirme seu e-mail na aba Meu perfil.';go('perfil');document.getElementById('visitor-email')?.focus();return}const category=document.getElementById('category').value,description=document.getElementById('description').value.trim(),municipalityId=document.getElementById('report-municipality').value,municipality=availableMunicipalities.find(m=>m.id===municipalityId),municipalityName=municipality?.nome||'';if(!category||!description||!municipalityId||!municipality){document.getElementById('form-message').textContent='Selecione um município disponível, o tipo e descreva a ocorrência.';return;}if(!profile.cityId||municipalityId!==profile.cityId){document.getElementById('form-message').textContent='O município do relato precisa ser o mesmo selecionado no seu perfil. Use “Trocar município” na Central do Cidadão para alterar sua cidade.';return;}
  
  if(!firestoreDb){document.getElementById('form-message').textContent='O Firebase ainda não está conectado. Atualize a página.';return}
  const file=document.getElementById('photo').files[0];
- const place=document.getElementById('place').value.trim(),lat=document.getElementById('latitude').value,lng=document.getElementById('longitude').value,button=e.target.querySelector('button[type="submit"]');button.disabled=true;
+ const selectedLocality=localitySelect?.value||'',typedLocality=localityOther?.value.trim()||'',reference=document.getElementById('locality-reference').value.trim(),lat=document.getElementById('latitude').value,lng=document.getElementById('longitude').value,button=e.target.querySelector('button[type="submit"]');
+ if(!localityZone?.value||!selectedLocality||(selectedLocality==='__outro__'&&!typedLocality)){document.getElementById('form-message').textContent='Selecione o tipo e a localidade. Se escolher Outro, informe o nome.';return}
+ const localityName=selectedLocality==='__outro__'?typedLocality:selectedLocality;
+ const place=(localityZone.value==='urbana'?'Bairro: ':'Povoado: ')+localityName+(reference?' — Referência: '+reference:'');
+ button.disabled=true;
  try{
   const savedOccurrence=await firestoreDb.collection('ocorrencias').add({categoria:category,local:place,descricao:description,municipioId:municipalityId,municipio:municipalityName,status:'Pendente',latitude:lat?Number(lat):null,longitude:lng?Number(lng):null,...(authUser?{ownerUid:authUser.uid}:{}),criadoEm:firebase.firestore.FieldValue.serverTimestamp()});
   // Atualização otimista: o relato aparece imediatamente no painel, sem depender do próximo ciclo do listener.
@@ -834,7 +875,7 @@ document.getElementById('report-form').addEventListener('submit',async e=>{
   reports=[immediateReport,...reports.filter(r=>r.id!==savedOccurrence.id)];
   render();renderMap();renderMyReports();
   document.getElementById('form-message').textContent=file?'Ocorrência enviada e compartilhada com a comunidade. Atenção: o relato foi salvo sem a foto, pois o armazenamento de imagens ainda não está configurado.':'Ocorrência enviada ao Firebase e compartilhada com a comunidade.';
-  e.target.reset();clearLoc();document.getElementById('photo-preview').style.display='none';await loadCloudReports();setTimeout(()=>go('ocorrencias'),350);
+  e.target.reset();populateOccurrenceLocalities();localityOtherWrap.hidden=true;clearLoc();document.getElementById('photo-preview').style.display='none';await loadCloudReports();setTimeout(()=>go('ocorrencias'),350);
  }catch(err){console.error('Falha ao salvar ocorrência no Firebase:',err);const code=err&&err.code?err.code:'erro-desconhecido';let help='Erro ('+code+'). ';if(code==='permission-denied')help+='O Firestore bloqueou o envio por segurança. Confirme se as regras atualizadas foram publicadas no Firebase Console e se o documento perfis/'+authUser.uid+' contém o municipioId correspondente ao município escolhido e existente na coleção municipios.';else if(code==='unauthenticated')help+='Sua sessão expirou. Entre novamente em Meu perfil.';else if(code==='auth/operation-not-allowed')help+='Ative o método E-mail/senha em Firebase > Authentication > Sign-in method.';else if(code==='unavailable'||code==='deadline-exceeded')help+='Falha de conexão com o Firebase. Verifique a internet e tente novamente.';else help+=(err&&err.message?err.message:'Verifique o login e as regras do Firestore.');document.getElementById('form-message').textContent=help}
  finally{button.disabled=false}
 });
