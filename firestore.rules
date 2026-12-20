@@ -19,7 +19,8 @@ service cloud.firestore {
     function activeMunicipality(id) {
       return id is string && id.size() > 0
         && exists(/databases/$(database)/documents/municipios/$(id))
-        && get(/databases/$(database)/documents/municipios/$(id)).data.ativo != false;
+        && (!('ativo' in get(/databases/$(database)/documents/municipios/$(id)).data)
+          || get(/databases/$(database)/documents/municipios/$(id)).data.ativo == true);
     }
     function canManageOccurrence(data) { return isAdmin() || (isMunicipalAdmin() && data.municipioId == assignedMunicipalityId()); }
 

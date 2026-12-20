@@ -35,7 +35,7 @@ https://expeditomarques.github.io/-EcoCidade-Inteligente/
 6. Conferir permissões da conta administrativa e convites municipais.
 7. Testar com contas distintas antes de qualquer piloto.
 
-**Importante:** atualizar arquivos de regras no GitHub não publica automaticamente as regras no Firebase Console.
+**Importante:** atualizar arquivos de regras no GitHub não publica automaticamente as regras no Firebase Console. Depois de integrar uma alteração em `firestore.rules`, publique o conteúdo no Console e teste o acesso com contas de cada município.
 
 ## Política atual de acesso
 - O cidadão precisa entrar com e-mail confirmado e ter perfil associado a município ativo para consultar e registrar ocorrências compartilhadas.
