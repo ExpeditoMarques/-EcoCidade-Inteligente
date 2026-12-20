@@ -285,6 +285,44 @@
 @media(max-width:850px){.occurrence-map-layout{grid-template-columns:minmax(0,1fr)}.municipality-occurrences-panel{max-height:none}}
 
 #municipality-onboarding[hidden]{display:none!important}#municipality-onboarding{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:18px;background:#032f29cc;backdrop-filter:blur(7px)}.municipality-dialog{width:min(100%,460px);padding:26px;border:1px solid #dcebe2;border-radius:22px;background:#fff;box-shadow:0 24px 70px #001b153d}.municipality-dialog .eyebrow{color:#07845b}.municipality-dialog h2{margin:9px 0;font-size:24px;line-height:1.2;color:#123d35}.municipality-dialog p{color:#66827a;font-size:13px}.municipality-dialog input{width:100%;padding:13px;border:1px solid #d8e7df;border-radius:12px;background:#fbfdfb;color:#123d35}.municipality-dialog button{width:100%;margin-top:14px}
+
+/* Navegação móvel recolhida em menu lateral */
+@media(max-width:900px){
+ .sidebar#mobile-navigation{
+  position:fixed!important;z-index:1002!important;inset:0 auto 0 0!important;
+  width:min(310px,86vw)!important;height:100dvh!important;max-height:100dvh!important;
+  display:flex!important;flex-direction:column!important;align-items:stretch!important;
+  overflow-y:auto!important;padding:22px 15px calc(22px + env(safe-area-inset-bottom))!important;
+  background:linear-gradient(165deg,#032f29,#075746 82%)!important;color:#fff!important;
+  border:0!important;border-right:1px solid #ffffff20!important;border-radius:0 20px 20px 0!important;
+  box-shadow:12px 0 38px #001d1940!important;
+  transform:translateX(-105%);visibility:hidden;transition:transform .24s ease,visibility .24s ease;
+ }
+ .sidebar#mobile-navigation.mobile-menu-open{transform:translateX(0);visibility:visible}
+ .sidebar#mobile-navigation .brand{display:flex!important;margin-bottom:12px}
+ .sidebar#mobile-navigation .side-note{display:block!important;margin-top:auto}
+ .sidebar#mobile-navigation .navlabel{display:block!important}
+ .sidebar#mobile-navigation .nav{display:grid!important;grid-template-columns:1fr!important;gap:5px!important;overflow:visible!important}
+ .sidebar#mobile-navigation .nav button{
+  width:100%!important;min-width:0!important;min-height:47px!important;flex:initial!important;
+  flex-direction:row!important;justify-content:flex-start!important;gap:13px!important;
+  padding:10px 12px!important;border-radius:12px!important;font-size:13px!important;text-align:left!important;
+ }
+ .sidebar#mobile-navigation .nav .ico{width:24px!important;flex:0 0 24px!important;font-size:19px!important;text-align:center}
+ .mobile-menu-toggle{
+  position:fixed!important;z-index:1001!important;right:17px!important;bottom:calc(17px + env(safe-area-inset-bottom))!important;
+  display:grid!important;place-items:center!important;width:58px!important;height:58px!important;
+  border:2px solid #ffffff!important;border-radius:50%!important;
+  background:linear-gradient(145deg,#159b62,#075b45)!important;color:#fff!important;
+  box-shadow:0 8px 24px #032f2950!important;font-size:27px!important;line-height:1!important;
+ }
+ .mobile-menu-toggle:active{transform:scale(.96)}
+ .mobile-menu-backdrop:not([hidden]){position:fixed;z-index:1000;inset:0;display:block;background:#001b16a6;backdrop-filter:blur(2px)}
+ .content{padding-bottom:calc(90px + env(safe-area-inset-bottom))!important}
+}
+@media(min-width:901px){.mobile-menu-toggle,.mobile-menu-backdrop{display:none!important}}
+@media(prefers-reduced-motion:reduce){.sidebar#mobile-navigation{transition:none!important}}
+
 </style>
 <link rel="stylesheet" href="./redesign-ocorrencias.css?v=5">
 <style>
@@ -352,7 +390,7 @@
 <body>
 <div id="municipality-onboarding" hidden role="dialog" aria-modal="true" aria-labelledby="municipality-title"><form class="municipality-dialog" id="municipality-onboarding-form"><div class="eyebrow">Bem-vindo ao EcoCidade</div><h2 id="municipality-title">Escolha seu município</h2><p>Selecione sua cidade na lista de municípios disponíveis. As ocorrências e os conteúdos serão filtrados conforme sua escolha.</p><label class="field"><span style="font-weight:800;font-size:12px">Municípios disponíveis (ordem alfabética)</span><select id="municipality-onboarding-city" required><option value="">Carregando municípios…</option></select></label><p class="muted" id="municipality-onboarding-message" aria-live="polite">A lista é carregada dos municípios cadastrados na plataforma.</p><button class="primary" type="submit">Continuar para minha cidade</button></form></div>
 <div class="app">
-<aside class="sidebar">
+<aside class="sidebar" id="mobile-navigation">
   <div class="brand"><div class="logo brand-mark" aria-label="Logo EcoCidade Inteligente" role="img"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="ecoBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#25c66a"/><stop offset="1" stop-color="#087c91"/></linearGradient><linearGradient id="ecoLeaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d5ff8d"/><stop offset="1" stop-color="#20b65a"/></linearGradient></defs><circle cx="32" cy="32" r="31" fill="url(#ecoBg)"/><circle cx="32" cy="32" r="27" fill="none" stroke="#ffffff" stroke-opacity=".25"/><circle cx="44" cy="15" r="5" fill="#ffe875"/><path d="M12 43h40v8H12z" fill="#b7f4ed"/><path d="M16 34h8v9h-8zm11-8h9v17h-9zm12 4h8v13h-8z" fill="#e8fbff"/><path d="M14 27C15 14 29 8 39 10 36 23 27 32 14 27Z" fill="url(#ecoLeaf)"/><path d="M14 27c8-2 15-7 22-14" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/><path d="M20 39c-1-10 7-17 17-18 1 10-6 18-17 18Z" fill="#48df82"/><path d="M21 38l12-13" stroke="#eaffd5" stroke-width="2" stroke-linecap="round"/><path d="M10 53c9-4 15-2 22 0s13 2 22-1" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-linecap="round"/></svg></div><div><strong>EcoCidade<br><span class="brand-intel">Inteligente</span></strong><small>Tecnologia que cuida do planeta</small></div></div>
   <div><div class="navlabel">Menu principal</div><nav class="nav" aria-label="Menu principal">
     <button class="active" data-view="inicio"><span class="ico">⌂</span>Início</button>
@@ -368,6 +406,8 @@
   </nav></div>
   <div class="side-note"><div style="font-size:25px">🌱</div><b>Pequenas atitudes, grandes mudanças!</b><p>Uma cidade mais limpa começa com a participação de todos.</p></div>
 </aside>
+<button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-label="Abrir menu de navegação" aria-controls="mobile-navigation" aria-expanded="false"><span aria-hidden="true">☰</span></button>
+<div class="mobile-menu-backdrop" id="mobile-menu-backdrop" hidden></div>
 <div class="main">
 <header class="topbar"><div class="mobile-brand" aria-label="EcoCidade Inteligente"><div id="mobile-brand-logo"></div><div><strong>EcoCidade <span class="brand-intel">Inteligente</span></strong><small>Tecnologia que cuida do planeta</small></div></div><div class="crumb">EcoCidade / <b id="crumb-title">Início</b></div><div class="top-actions"><input class="search" id="search-all" placeholder="⌕  Buscar no sistema..." aria-label="Buscar"><button class="install-app" id="install-app" type="button">＋ Instalar app</button><button class="secondary" id="notifications-button" type="button" aria-label="Ativar notificações">🔔 Avisos</button><div class="status"><span class="dot"></span> Comunidade sustentável</div><div class="avatar">E</div></div></header>
 <main class="content">
@@ -777,7 +817,24 @@ function load(k,fallback){try{return JSON.parse(localStorage.getItem(k))??fallba
 function save(){localStorage.setItem(STORE,JSON.stringify(reports))}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const labels={inicio:'Início',central:'Central do cidadão',mapa:'Mapa ambiental',registrar:'Registrar ocorrência',ocorrencias:'Ocorrências',guia:'Guia sustentável',acoes:'Ações comunitárias',perfil:'Meu perfil',admin:'Administração',conquistas:'Pontos e conquistas'};
+const mobileMenu=document.getElementById('mobile-navigation'),mobileMenuToggle=document.getElementById('mobile-menu-toggle'),mobileMenuBackdrop=document.getElementById('mobile-menu-backdrop');
+function closeMobileMenu(){
+ if(!mobileMenu||!mobileMenuToggle)return;
+ mobileMenu.classList.remove('mobile-menu-open');mobileMenuToggle.setAttribute('aria-expanded','false');
+ mobileMenuToggle.setAttribute('aria-label','Abrir menu de navegação');mobileMenuToggle.querySelector('span').textContent='☰';
+ if(mobileMenuBackdrop)mobileMenuBackdrop.hidden=true;
+}
+function openMobileMenu(){
+ if(!mobileMenu||!mobileMenuToggle)return;
+ mobileMenu.classList.add('mobile-menu-open');mobileMenuToggle.setAttribute('aria-expanded','true');
+ mobileMenuToggle.setAttribute('aria-label','Fechar menu de navegação');mobileMenuToggle.querySelector('span').textContent='×';
+ if(mobileMenuBackdrop)mobileMenuBackdrop.hidden=false;
+}
+mobileMenuToggle?.addEventListener('click',()=>mobileMenuToggle.getAttribute('aria-expanded')==='true'?closeMobileMenu():openMobileMenu());
+mobileMenuBackdrop?.addEventListener('click',closeMobileMenu);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMobileMenu()});
 function go(view){
+ closeMobileMenu();
  if(!labels[view])return;
  if(['acoes','conquistas'].includes(view)&&(!authUser||!authUser.emailVerified||!profile.name?.trim()||!profile.city?.trim())){
   alert('Para participar de ações e acumular pontos, crie uma conta, confirme seu e-mail e complete seu nome e cidade em Meu perfil. Os relatos públicos continuam disponíveis sem conta.');
