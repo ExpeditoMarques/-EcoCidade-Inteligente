@@ -12,10 +12,12 @@
 /* Menu lateral mobile no mesmo padrão do site principal */
 #admin-mobile-menu-toggle{display:none}
 #admin-mobile-menu-backdrop{display:none}
+.top-title-group{display:flex;align-items:center;gap:12px;min-width:0}
+#admin-mobile-menu-toggle{border:0;border-radius:12px;background:#0b6a58;color:#fff;width:42px;height:42px;font-size:22px;line-height:1;box-shadow:0 5px 14px #073d3b25}
 @media(max-width:950px){
  .layout{grid-template-columns:minmax(0,1fr)}
- #app>aside{position:fixed;z-index:30;top:0;bottom:0;left:0;right:auto;width:min(310px,86vw);height:100dvh;max-height:100dvh;padding:22px 15px;background:linear-gradient(180deg,#0b6258,#073d3b);border:0;border-radius:0 18px 18px 0;box-shadow:12px 0 35px #092d2540;display:flex;flex-direction:column;align-items:stretch;overflow-y:auto;transform:translateX(-110%);visibility:hidden;transition:transform .25s ease,visibility .25s ease}
- #app.mobile-menu-open>aside{transform:translateX(0);visibility:visible}
+ #app>aside{position:fixed;z-index:30;top:0;bottom:0;left:0;right:auto;width:min(310px,86vw);height:100dvh;max-height:100dvh;padding:22px 15px;background:linear-gradient(180deg,#0b6258,#073d3b);border:0;border-radius:0 18px 18px 0;box-shadow:12px 0 35px #092d2540;display:flex;flex-direction:column;align-items:stretch;overflow-y:auto;transform:translateX(-108%) scale(.96);opacity:0;visibility:hidden;transition:transform .38s cubic-bezier(.2,.8,.2,1),opacity .28s ease,visibility .38s}
+ #app.mobile-menu-open>aside{transform:translateX(0) scale(1);opacity:1;visibility:visible;transition-delay:0s}
  #app>aside .brand,#app>aside .sidebar-note{display:flex}
  #app>aside .brand{align-items:center}
  #app>aside .sidebar-note{display:block;margin-top:auto}
@@ -25,13 +27,17 @@
  #app>aside .nav button,#app>aside .nav button.nav-sub{flex:0 0 auto;width:100%;margin:0;min-height:42px;justify-content:flex-start;text-align:left;white-space:normal;padding:10px 12px;border-radius:8px;border:1px solid transparent;font-size:12px;color:#d3e6df}
  #app>aside .nav button .nav-ico{display:inline-block}
  #app>aside .nav button.active{padding:10px 12px;background:#ffffff26;border-left:3px solid #b9ef75;border-top:1px solid transparent}
- #admin-mobile-menu-backdrop{display:block;position:fixed;z-index:29;inset:0;background:#071c18a6;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s ease}
+ #admin-mobile-menu-backdrop{display:block;position:fixed;z-index:29;inset:0;background:#071c18a6;backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s ease}
  #app.mobile-menu-open~#admin-mobile-menu-backdrop{opacity:1;visibility:visible}
- #admin-mobile-menu-toggle{display:grid;place-items:center;position:fixed;z-index:28;right:18px;bottom:18px;width:56px;height:56px;border:0;border-radius:50%;background:#087b55;color:#fff;box-shadow:0 8px 24px #073d3b55;font-size:25px;line-height:1}
- #app.mobile-menu-open~#admin-mobile-menu-toggle{visibility:hidden}
+ #admin-mobile-menu-toggle{display:grid;place-items:center;position:relative;z-index:2;flex:0 0 42px}
+ #app.mobile-menu-open .top #admin-mobile-menu-toggle{background:#e2f4e9;color:#075444;transform:rotate(90deg)}
+ .top-title-group{gap:10px}
+ .top-title-group>div{min-width:0}
+ .top-title-group h1{font-size:clamp(17px,4vw,24px)}
+
  .content{padding-bottom:92px}
 }
-@media(prefers-reduced-motion:reduce){#app>aside,#admin-mobile-menu-backdrop{transition:none}}
+@media(prefers-reduced-motion:reduce){#app>aside,#admin-mobile-menu-backdrop,#admin-mobile-menu-toggle{transition:none}}
 </style>
 </head>
 <body>
@@ -71,9 +77,8 @@
   <div class="sidebar-note">🔐 Acesso administrativo restrito<br>Não compartilhe sua senha. As permissões também precisam ser protegidas pelas regras do Firestore.</div>
  </aside>
  <div id="admin-mobile-menu-backdrop" aria-hidden="true"></div>
- <button id="admin-mobile-menu-toggle" type="button" aria-label="Abrir menu administrativo" aria-controls="mobile-navigation-admin" aria-expanded="false">☰</button>
  <main class="main">
-  <header class="top"><div><h1 id="page-title">Visão geral</h1><p id="signed-in">Sessão administrativa</p></div><div class="top-actions"><span class="pill">● Sessão protegida</span><button class="btn secondary" id="refresh">↻ Atualizar</button><button class="btn secondary" id="logout">Sair</button></div></header>
+  <header class="top"><div class="top-title-group"><button id="admin-mobile-menu-toggle" type="button" aria-label="Abrir menu administrativo" aria-controls="mobile-navigation-admin" aria-expanded="false">☰</button><div><h1 id="page-title">Visão geral</h1><p id="signed-in">Sessão administrativa</p></div></div><div class="top-actions"><span class="pill">● Sessão protegida</span><button class="btn secondary" id="refresh">↻ Atualizar</button><button class="btn secondary" id="logout">Sair</button></div></header>
   <div class="content">
    <div id="global-message" class="notice">Verificando permissões…</div>
    <section class="view active" id="view-overview">
