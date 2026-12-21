@@ -12,10 +12,10 @@ firebase.initializeApp({
 
 const messaging = firebase.messaging();
 messaging.onBackgroundMessage((payload) => {
-  const notification = payload.notification || {};
-  const title = notification.title || "EcoCidade Inteligente";
+  const data = payload.data || {};
+  const title = data.title || "EcoCidade Inteligente";
   const options = {
-    body: notification.body || "Sua ocorrência recebeu uma atualização.",
+    body: data.body || "Sua ocorrência recebeu uma atualização.",
     icon: "./../icon.svg",
     badge: "./../icon.svg",
     tag: payload.data?.occurrenceId || "ecocidade-atualizacao",
