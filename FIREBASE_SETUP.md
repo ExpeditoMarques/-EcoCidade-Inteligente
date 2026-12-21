@@ -62,3 +62,31 @@ As regras de `profile-photos/{uid}/{fileName}` limitam leitura e escrita ao dono
 - Não usar o protótipo como canal oficial de emergência ou fiscalização.
 - Fazer backup dos dados antes de mudanças estruturais.
 - Regras no GitHub e regras efetivamente publicadas no Firebase são operações separadas.
+
+## 8. Notificações push no celular (Firebase Cloud Messaging)
+
+O site usa o Service Worker principal para o modo PWA/offline e um Service Worker separado em `fcm/firebase-messaging-sw.js` para receber push. A chave pública VAPID fica no código do site; ela não é uma chave privada.
+
+### Preparar o Firebase
+1. No Firebase Console, abra o projeto `ecocidade-inteligente` e acesse **Configurações do projeto → Cloud Messaging**.
+2. Confira se a configuração de Web Push possui um par de chaves VAPID e se a chave pública corresponde à configurada no `index.html`. Se regenerar a chave, atualize somente a chave pública no site.
+3. Confirme que o Cloud Messaging está habilitado para o projeto.
+4. As Cloud Functions exigem que o projeto esteja no plano **Blaze (cobrança por uso)**. A ativação pode exigir cadastrar uma forma de pagamento; acompanhe os limites e custos no Console. Não publique credenciais de conta de serviço no GitHub.
+
+### Implantar o envio seguro
+1. Instale Node.js 20 e Firebase CLI em um computador com acesso ao projeto.
+2. Na pasta do repositório, execute `firebase login` e selecione `ecocidade-inteligente` com `firebase use ecocidade-inteligente`.
+3. Execute `cd functions`, depois `npm install`, e volte à raiz do projeto.
+4. Execute `firebase deploy --only functions:sendOccurrencePush`.
+5. Publique também as regras atualizadas de `firestore.rules` em Firestore Database → Regras (ou use `firebase deploy --only firestore:rules` se a CLI estiver configurada).
+
+A função observa a criação de documentos em `notificacoes`, lê os tokens privados do destinatário e envia o push pelo Firebase Admin SDK. O navegador nunca recebe credenciais administrativas. Tokens inválidos são removidos automaticamente.
+
+### Testar
+1. Abra o site em HTTPS num Android com Chrome e entre com uma conta de cidadão verificada.
+2. Na aba **Ocorrências**, toque em **Ativar avisos no celular** e permita notificações.
+3. Instale/abra o PWA e confirme que o navegador mostra a permissão como permitida.
+4. Feche o EcoCidade e, usando uma conta administrativa, altere o status de uma ocorrência vinculada à conta de teste.
+5. O aparelho deve receber a notificação. Teste também com o site aberto.
+
+**Limitações:** a entrega depende de conexão, permissão do sistema, suporte do navegador e configuração correta do Firebase. iPhone/iPad exigem versão e instalação de web app compatíveis com Web Push. A criação do código no GitHub não implanta a Cloud Function nem publica regras automaticamente.
