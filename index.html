@@ -744,6 +744,8 @@ async function syncRemoteProfile(user){
  const nameField=document.getElementById('profile-name'),cityField=document.getElementById('profile-city');
  if(nameField)nameField.value=name;if(cityField)cityField.value=municipality.nome;
  await firestoreDb.collection('perfis').doc(user.uid).set({nome:name,cidade:municipality.nome,municipioId:municipality.id,email:user.email||'',fotoURL:profilePhotoURL||'',atualizadoEm:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  const reportSelect=document.getElementById('report-municipality');if(reportSelect){reportSelect.innerHTML='<option value="'+escapeHtml(municipality.id)+'">'+escapeHtml(municipality.nome)+'</option>';reportSelect.value=municipality.id;reportSelect.disabled=false;}
+  renderPublicContents();renderCitizenHub();
 }
 async function refreshAdminClaim(user){if(!user)return false;try{await user.reload();return (user.email||'').toLowerCase()==='expeditomar28@gmail.com'&&user.emailVerified===true}catch(e){console.warn('Não foi possível verificar a conta administrativa.',e);return false}}
 async function initFirebase(){
