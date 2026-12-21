@@ -463,6 +463,7 @@
  .mobile-menu-toggle{left:9px!important;width:40px!important;height:40px!important}
 }
 </style>
+<link rel="stylesheet" href="./ecocidade-v12.css?v=1">
 </head>
 <body>
 <div id="municipality-onboarding" hidden role="dialog" aria-modal="true" aria-labelledby="municipality-title"><form class="municipality-dialog" id="municipality-onboarding-form"><div class="eyebrow">Bem-vindo ao EcoCidade</div><h2 id="municipality-title">Escolha seu município</h2><p>Selecione sua cidade na lista de municípios disponíveis. As ocorrências e os conteúdos serão filtrados conforme sua escolha.</p><label class="field"><span style="font-weight:800;font-size:12px">Municípios disponíveis (ordem alfabética)</span><select id="municipality-onboarding-city" required><option value="">Carregando municípios…</option></select></label><p class="muted" id="municipality-onboarding-message" aria-live="polite">A lista é carregada dos municípios cadastrados na plataforma.</p><button class="primary" type="submit">Continuar para minha cidade</button></form></div>
@@ -515,7 +516,7 @@
 </section>
 <section class="view" id="view-central">
   <div class="section-title" style="margin-top:0"><div><div class="eyebrow">Seu espaço na comunidade</div><h2 style="font-size:25px;margin-top:5px">Central do cidadão</h2><p>Acesse seus serviços, acompanhe sua participação e personalize sua cidade.</p></div></div>
-  <section class="citizen-welcome panel"><div><span class="eyebrow">MEU MUNICÍPIO</span><h2 id="citizen-city-name">Selecione seu município</h2><p id="citizen-city-description">As informações serão organizadas conforme o município escolhido.</p></div><button class="secondary" id="change-municipality" type="button">Trocar município</button></section>
+  <section class="citizen-welcome panel"><div><span class="eyebrow">MEU MUNICÍPIO</span><h2 id="citizen-city-name">Selecione seu município</h2><p id="citizen-city-description">As informações serão organizadas conforme o município escolhido.</p></div><button class="secondary" id="change-municipality" type="button">Escolher / trocar município</button></section>
   <div class="stats citizen-hub-stats">
     <article class="stat"><div class="stat-top">Ocorrências da cidade <span class="stat-icon">📍</span></div><div class="stat-num" id="hub-city-reports">0</div><div class="stat-foot">Relatos compartilhados no município</div></article>
     <article class="stat"><div class="stat-top">Resolvidas <span class="stat-icon">✓</span></div><div class="stat-num" id="hub-resolved">0</div><div class="stat-foot">Problemas com solução registrada</div></article>
@@ -736,7 +737,7 @@ function updateAuthUI(user,admin=false){
 async function syncRemoteProfile(user){
  if(!firestoreDb||!user||!user.emailVerified)return;
  const name=(document.getElementById('profile-name')?.value||profile.name||user.displayName||'Cidadão').trim(),typedCity=(document.getElementById('profile-city')?.value||profile.city||'').trim();
- const municipality=availableMunicipalities.find(m=>m.id===profile.cityId)||availableMunicipalities.find(m=>normalizeMunicipality(m.nome)===normalizeMunicipality(typedCity));
+ const municipality=availableMunicipalities.find(m=>normalizeMunicipality(m.nome)===normalizeMunicipality(typedCity))||availableMunicipalities.find(m=>m.id===profile.cityId);
  if(!municipality)throw new Error('Selecione um município ativo na lista antes de sincronizar seu perfil.');
  profile={...profile,name,city:municipality.nome,cityId:municipality.id};
  localStorage.setItem(PROFILE,JSON.stringify(profile));
@@ -755,7 +756,7 @@ async function initFirebase(){
    if(user){try{await loadRemoteProfile(user)}catch(e){console.warn('Perfil ainda não sincronizado:',e)}}
    await loadAvailableMunicipalities();
    if(user?.emailVerified){try{await syncRemoteProfile(user)}catch(e){console.warn('Perfil municipal ainda não sincronizado:',e)}}
-   showMunicipalityOnboarding();
+   // A escolha da cidade não interrompe mais a abertura do site; ela fica na Central do Cidadão.
    await loadCloudReports();
    startNotificationListener();
    startPublicContentListener();
@@ -790,15 +791,14 @@ initFirebase();
 let publicContentUnsubscribe=null,publicContentCache=[];
 function escapePublicContent(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderPublicContents(){
- const city=normalizeMunicipality(profile?.city||'');
+ const city=normalizeMunicipality(profile?.city||''),cityId=String(profile?.cityId||'');
  const visible=publicContentCache.filter(x=>{
   if(x.publicado!==true)return false;
-  // Conteúdo global precisa ser explicitamente marcado como "global".
-  // Registros antigos sem ID, mas com nome do município, continuam restritos ao município correspondente.
+  // Conteúdo global é explícito; conteúdos municipais são comparados pelo ID.
   if(x.municipioId==='global')return true;
-  const contentCity=normalizeMunicipality(x.municipioNome||'');
-  if(x.municipioId||contentCity)return !!city&&!!contentCity&&contentCity===city;
-  return false;
+  if(x.municipioId&&cityId)return String(x.municipioId)===cityId;
+  const contentCity=normalizeMunicipality(x.municipioNome||x.municipio||'');
+  return !!city&&!!contentCity&&contentCity===city;
  });
  const sections={guia:[],acoes:[],conquistas:[],inicio:[]};
  visible.forEach(x=>{if(sections[x.secao])sections[x.secao].push(x)});
@@ -869,7 +869,11 @@ const ECO_POINTS_KEY='ecocidade-points-v1';
 const STORE='ecocidade-reports-v2', PROFILE='ecocidade-profile-v1', INTEREST='ecocidade-interest-v1';
 let reports=load(STORE,[]), profile=load(PROFILE,{name:'',city:''}), interests=load(INTEREST,[]), maps={}, userPosition=null, availableMunicipalities=[];
 function normalizeMunicipality(value){return String(value||'').replace(/\s*-\s*[A-Z]{2}$/i,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLocaleLowerCase('pt-BR')}
-function getCitizenReports(){const city=normalizeMunicipality(profile.city);return city?reports.filter(r=>normalizeMunicipality(r.municipio||r.municipioNome)===city):[]}
+function getCitizenReports(){
+ const cityId=String(profile?.cityId||''),city=normalizeMunicipality(profile?.city||'');
+ if(!cityId&&!city)return [];
+ return reports.filter(r=>{const reportCityId=String(r.municipioId||'');if(cityId&&reportCityId)return reportCityId===cityId;return !!city&&normalizeMunicipality(r.municipio||r.municipioNome)===city});
+}
 function renderMunicipalityOptions(){
  const select=document.getElementById('municipality-onboarding-city');if(!select)return;
  const current=normalizeMunicipality(profile.city);
@@ -886,15 +890,16 @@ async function loadAvailableMunicipalities(){
   const matched=availableMunicipalities.find(m=>m.id===profile.cityId)||availableMunicipalities.find(m=>normalizeMunicipality(m.nome)===normalizeMunicipality(profile.city));
   if(matched){profile={...profile,city:matched.nome,cityId:matched.id};localStorage.setItem(PROFILE,JSON.stringify(profile));const cityField=document.getElementById('profile-city');if(cityField)cityField.value=matched.nome;}
   if(reportSelect){
-   const previous=reportSelect.value;
-   reportSelect.innerHTML='<option value="">Selecione o município</option>'+availableMunicipalities.map(m=>'<option value="'+escapeHtml(m.id)+'">'+escapeHtml(m.nome)+(m.uf?' - '+escapeHtml(m.uf):'')+'</option>').join('');
-   if(profile.cityId&&availableMunicipalities.some(m=>m.id===profile.cityId))reportSelect.value=profile.cityId;
-   else if(previous&&availableMunicipalities.some(m=>m.id===previous))reportSelect.value=previous;
+   if(matched){reportSelect.innerHTML='<option value="'+escapeHtml(matched.id)+'">'+escapeHtml(matched.nome)+(matched.uf?' - '+escapeHtml(matched.uf):'')+'</option>';reportSelect.value=matched.id;reportSelect.disabled=false;}
+   else{reportSelect.innerHTML='<option value="">Escolha seu município na Central do Cidadão</option>';reportSelect.value='';reportSelect.disabled=true;}
   }
  }catch(err){console.error('Falha ao carregar municípios disponíveis:',err);const select=document.getElementById('municipality-onboarding-city');if(select)select.innerHTML='<option value="">Não foi possível carregar. Tente novamente.</option>'}
 }
-function showMunicipalityOnboarding(force=false){const modal=document.getElementById('municipality-onboarding');if(!modal)return;const savedCity=normalizeMunicipality(profile.city),hasMunicipalityList=availableMunicipalities.length>0,cityIsAvailable=availableMunicipalities.some(m=>normalizeMunicipality(m.nome)===savedCity);if(!force&&savedCity&&(!hasMunicipalityList||cityIsAvailable))return;renderMunicipalityOptions();modal.hidden=false;document.getElementById('municipality-onboarding-city')?.focus()}
-function saveMunicipality(value){const item=availableMunicipalities.find(m=>m.id===value);if(!item)return false;profile={...profile,city:item.nome,cityId:item.id};localStorage.setItem(PROFILE,JSON.stringify(profile));const field=document.getElementById('profile-city');if(field)field.value=item.nome;const reportSelect=document.getElementById('report-municipality');if(reportSelect)reportSelect.value=item.id;const modal=document.getElementById('municipality-onboarding');if(modal)modal.hidden=true;render();renderCitizenHub();return true}
+function showMunicipalityOnboarding(force=false){
+ const modal=document.getElementById('municipality-onboarding');if(!modal||!force)return;
+ renderMunicipalityOptions();modal.hidden=false;document.getElementById('municipality-onboarding-city')?.focus();
+}
+function saveMunicipality(value){const item=availableMunicipalities.find(m=>m.id===value);if(!item)return false;profile={...profile,city:item.nome,cityId:item.id};localStorage.setItem(PROFILE,JSON.stringify(profile));const field=document.getElementById('profile-city');if(field)field.value=item.nome;const visitorCity=document.getElementById('visitor-city');if(visitorCity)visitorCity.value=item.nome;const reportSelect=document.getElementById('report-municipality');if(reportSelect){reportSelect.innerHTML='<option value="'+escapeHtml(item.id)+'">'+escapeHtml(item.nome)+(item.uf?' - '+escapeHtml(item.uf):'')+'</option>';reportSelect.value=item.id;reportSelect.disabled=false;}const modal=document.getElementById('municipality-onboarding');if(modal)modal.hidden=true;renderPublicContents();render();renderCitizenHub();renderMap();return true}
 document.getElementById('municipality-onboarding-form')?.addEventListener('submit',async e=>{e.preventDefault();const cityId=document.getElementById('municipality-onboarding-city').value;if(!saveMunicipality(cityId)){const msg=document.getElementById('municipality-onboarding-message');if(msg)msg.textContent='Selecione um município válido da lista.';return}if(authUser?.emailVerified&&firestoreDb){try{await syncRemoteProfile(authUser);await loadCloudReports()}catch(err){console.warn('Cidade salva neste navegador; sincronização pendente.',err);const msg=document.getElementById('municipality-onboarding-message');if(msg)msg.textContent='Município salvo neste dispositivo, mas não foi possível sincronizar seu perfil com o Firebase.'}}else await loadCloudReports()});
 document.getElementById('change-municipality')?.addEventListener('click',()=>showMunicipalityOnboarding(true));
 function load(k,fallback){try{return JSON.parse(localStorage.getItem(k))??fallback}catch{return fallback}}
@@ -1303,8 +1308,14 @@ function startCommunityActionsListener(){
  if(!firestoreDb||communityActionsUnsubscribe)return;
  communityActionsUnsubscribe=firestoreDb.collection('acoesComunitarias').onSnapshot(snap=>{
   const el=document.getElementById('live-community-actions');if(!el)return;
-  const items=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>String(x.status||'Ativa').toLowerCase()!=='cancelada');
-  el.innerHTML=items.length?items.map(x=>'<article class="feature"><div class="feature-body"><div style="font-size:28px">🤝</div><h3>'+escapeHtml(x.titulo||'Ação comunitária')+'</h3><p>'+escapeHtml(x.descricao||'')+'</p>'+(x.data?'<p class="muted">📅 '+escapeHtml(x.data)+'</p>':'')+'<span class="tag green">'+escapeHtml(x.status||'Ativa')+'</span><p><button class="primary action-interest" type="button" data-action="'+escapeHtml(x.titulo||x.id)+'">Tenho interesse</button></p></div></article>').join(''):'';
+  const items=snap.docs.map(d=>({id:d.id,...d.data()})).filter(x=>{
+   if(String(x.status||'Ativa').toLowerCase()==='cancelada')return false;
+   if(x.municipioId==='global')return true;
+   if(x.municipioId)return !!profile.cityId&&String(x.municipioId)===String(profile.cityId);
+   const named=normalizeMunicipality(x.municipioNome||x.municipio||'');
+   return !named||named===normalizeMunicipality(profile.city||'');
+  });
+  el.innerHTML=items.length?items.map(x=>'<article class="feature"><div class="feature-body"><div style="font-size:28px">🤝</div><h3>'+escapeHtml(x.titulo||'Ação comunitária')+'</h3><p>'+escapeHtml(x.descricao||'')+'</p>'+(x.data?'<p class="muted">📅 '+escapeHtml(x.data)+'</p>':'')+'<span class="tag green">'+escapeHtml(x.status||'Ativa')+'</span><p><button class="primary action-interest" type="button" data-action="'+escapeHtml(x.titulo||x.id)+'">Tenho interesse</button></p></div></article>').join(''):'<div class="empty">Ainda não há ações comunitárias publicadas para este município.</div>';
  },err=>console.warn('Não foi possível carregar as ações comunitárias.',err));
 }
 function renderProfileCard(){
