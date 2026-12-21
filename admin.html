@@ -38,6 +38,104 @@
  .content{padding-bottom:92px}
 }
 @media(prefers-reduced-motion:reduce){#app>aside,#admin-mobile-menu-backdrop,#admin-mobile-menu-toggle{transition:none}}
+
+/* EcoCidade v1.2 — refinamento visual do painel administrativo.
+   Apenas apresentação: mantém IDs, formulários, navegação, consultas e permissões. */
+:root{
+ --admin-forest:#0c5142;--admin-forest-deep:#07392f;--admin-leaf:#16845d;
+ --admin-lime:#c7ef83;--admin-surface:#fff;--admin-bg:#f3f7f4;
+ --admin-ink:#18382e;--admin-muted:#71847a;--admin-line:#e1ebe4;
+ --admin-shadow:0 12px 34px rgba(21,62,43,.07);
+}
+body{background:var(--admin-bg);color:var(--admin-ink)}
+#app>aside{background:linear-gradient(165deg,#0b5d4a 0%,#084637 48%,#07352e 100%);box-shadow:8px 0 30px rgba(7,48,37,.08)}
+#app>aside .brand .logo{border-radius:15px;box-shadow:0 8px 20px #062e2538}
+#app>aside .brand b{letter-spacing:.25px}
+#app>aside .nav-group-label{padding-top:14px;color:#a6cdbb;font-size:9px;letter-spacing:1.35px}
+#app>aside .nav button{min-height:42px;border-radius:11px;transition:background .18s ease,transform .18s ease,border-color .18s ease}
+#app>aside .nav button:hover{transform:translateX(2px);background:#ffffff19}
+#app>aside .nav button.active{background:linear-gradient(100deg,#ffffff2a,#ffffff12);border-color:#ffffff20;border-left:3px solid var(--admin-lime);box-shadow:inset 0 0 0 1px #ffffff08}
+#app>aside .nav button.active .nav-ico{color:var(--admin-lime)}
+#app>aside .sidebar-note{background:#ffffff0d;border-color:#ffffff20;border-radius:14px;line-height:1.55}
+#app>.main>.top{position:sticky;top:0;z-index:12;background:rgba(246,249,247,.94);backdrop-filter:blur(14px);border-bottom:1px solid #e2ebe5;padding-top:17px;padding-bottom:17px}
+#page-title{color:#173d30;letter-spacing:-.6px}
+#signed-in{color:#71847a}
+#app>.main>.top .top-actions .pill{background:#e5f4e9;color:#176a48;border:1px solid #d4eadb}
+#app>.main>.top .btn{border-radius:11px;min-height:39px}
+#app>.main>.top .btn.secondary{background:#fff;border-color:#dce8e0;box-shadow:0 2px 7px #173d3008}
+#app>.main>.top .btn.secondary:hover{background:#f0f7f2;border-color:#bcd9c7}
+#app .content{max-width:1840px;padding-top:24px}
+#app .section-head{align-items:center;margin-bottom:18px}
+#app .section-head h2{font-size:clamp(20px,2vw,25px);letter-spacing:-.55px;color:#183c30}
+#app .section-head p{font-size:12px;line-height:1.55}
+#app .stats{gap:13px;margin-bottom:19px}
+#app .stat{position:relative;overflow:hidden;border:1px solid var(--admin-line);border-radius:17px;padding:17px 18px;box-shadow:var(--admin-shadow);transition:transform .18s ease,box-shadow .18s ease}
+#app .stat:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#6dbb8b}
+#app .stat:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(21,62,43,.11)}
+#app .stat small{color:#637b6d;font-size:11px;line-height:1.4}
+#app .stat strong{color:#173c30;font-size:clamp(25px,2.4vw,32px);letter-spacing:-1.2px}
+#app .stat-note{line-height:1.4}
+#app .stat-alert{background:linear-gradient(145deg,#fff,#fffafa);border-color:#f0dfdc}
+#app .stat-alert:before{background:#d76a5f}
+#app .stat-good:before{background:#168b61}
+#app .card{border:1px solid var(--admin-line);border-radius:17px;box-shadow:var(--admin-shadow);padding:19px}
+#app .card h3{font-size:15px;letter-spacing:-.15px;color:#244638}
+#app .card-heading{align-items:center}
+#app .notice{border-radius:13px;line-height:1.55}
+#app .toolbar input,#app .toolbar select,#app .field input,#app .field select,#app .field textarea{border-color:#dce8e0;border-radius:11px;min-height:40px;transition:border-color .18s ease,box-shadow .18s ease}
+#app .toolbar input:focus,#app .toolbar select:focus,#app .field input:focus,#app .field select:focus,#app .field textarea:focus{border-color:#75b894;box-shadow:0 0 0 3px #dff1e5;outline:0}
+#app .btn{border-radius:11px;transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+#app .btn:hover{filter:brightness(.98);transform:translateY(-1px)}
+#app .btn.primary{background:linear-gradient(110deg,#c8f18a,#aee76c);box-shadow:0 5px 13px #5e9d4c22}
+#app .btn.secondary{background:#fff;border-color:#dce8e0}
+#app .table-wrap{border:1px solid #e7eee9;border-radius:13px}
+#app table{min-width:600px}
+#app th{background:#f6faf7;color:#6a8074;padding-top:13px;padding-bottom:13px}
+#app td{padding-top:13px;padding-bottom:13px;line-height:1.5}
+#app tbody tr:hover{background:#f8fbf8}
+#app .badge{padding:5px 9px;font-size:10px;letter-spacing:.1px}
+#app .dashboard-map{border:1px solid #e4ece6;box-shadow:inset 0 0 0 1px #ffffff}
+#app .city-row{padding:11px 12px;border-radius:11px;transition:background .15s ease,border-color .15s ease}
+#app .city-row:hover{background:#f0f8f2;border-color:#cfe4d5}
+#app .category-track{height:10px;background:#edf3ef}
+#app .category-fill{background:linear-gradient(90deg,#16845d,#8bcf7b)}
+#login-screen{padding:18px}
+#login-screen .card{border:1px solid #dfeae2;border-radius:23px;box-shadow:0 22px 60px #123d2c14}
+#login-screen .logo{border-radius:16px}
+#login-screen h1{color:#173d30;letter-spacing:-.7px}
+@media(max-width:1200px){
+ #app .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #app .dashboard-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:950px){
+ #app>.main>.top{position:sticky;top:0;padding:12px 14px}
+ #app>.main>.top .top-actions{gap:6px}
+ #app .content{padding:17px 14px 100px}
+ #app>aside .nav button,#app>aside .nav button.nav-sub{min-height:43px}
+ #app .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app .dashboard-insights{grid-template-columns:1fr}
+}
+@media(max-width:520px){
+ #app>.main>.top{align-items:flex-start;gap:8px}
+ #app>.main>.top .top-title-group{gap:9px}
+ #app>.main>.top .top-title-group h1{font-size:18px;line-height:1.2}
+ #app>.main>.top .top-title-group p{max-width:190px;font-size:10px;overflow-wrap:anywhere}
+ #app>.main>.top .top-actions{flex:0 0 auto}
+ #app>.main>.top .top-actions .btn{min-height:36px;padding:7px 9px;font-size:10px}
+ #app .content{padding:15px 10px 100px}
+ #app .section-head h2{font-size:20px}
+ #app .stats{gap:9px}
+ #app .stat{padding:13px;border-radius:14px}
+ #app .stat strong{font-size:25px}
+ #app .card{padding:14px;border-radius:15px}
+ #app .dashboard-map{height:310px;min-height:280px}
+ #app .status-visual{flex-wrap:wrap;justify-content:center}
+ #app .table-wrap{margin-inline:-2px}
+}
+@media(prefers-reduced-motion:reduce){
+ #app .stat,#app .city-row,#app .btn,#app>aside .nav button{transition:none!important}
+}
+
 </style>
 </head>
 <body>
