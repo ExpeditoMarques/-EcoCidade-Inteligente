@@ -1310,14 +1310,16 @@ window.addEventListener('appinstalled',()=>{if(installButton)installButton.hidde
  window.addEventListener('load',async()=>{
   try{
    const registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
-   await registration.update();
-   registration.addEventListener('updatefound',()=>{
+   const observeInstallingWorker=()=>{
     const worker=registration.installing;
     if(!worker)return;
     worker.addEventListener('statechange',()=>{
      if(worker.state==='installed'&&navigator.serviceWorker.controller)showUpdateNotice();
     });
-   });
+   };
+   registration.addEventListener('updatefound',observeInstallingWorker);
+   if(registration.installing)observeInstallingWorker();
+   await registration.update();
   }catch(err){console.warn('Verificação de atualização indisponível',err)}
  });
  document.addEventListener('visibilitychange',()=>{
