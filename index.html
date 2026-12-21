@@ -955,7 +955,7 @@ async function enablePushNotifications(){
   await pushDeviceRef.set({token,userAgent:(navigator.userAgent||'').slice(0,300),createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   document.getElementById('disable-push-notifications').hidden=false;
   pushStatus('Avisos ativados neste aparelho. Você receberá atualizações quando o status das suas ocorrências mudar.');
-  if(pushMessaging.onMessage)pushMessaging.onMessage(payload=>{const n=payload.notification||{},toast=document.getElementById('citizen-notification-toast');if(toast){toast.textContent='🔔 '+(n.title||'EcoCidade Inteligente')+(n.body?' — '+n.body:'');toast.hidden=false;window.clearTimeout(toast._hideTimer);toast._hideTimer=window.setTimeout(()=>{toast.hidden=true},7000)}});
+  if(pushMessaging.onMessage)pushMessaging.onMessage(payload=>{const n=payload.data||{},toast=document.getElementById('citizen-notification-toast');if(toast){toast.textContent='🔔 '+(n.title||'EcoCidade Inteligente')+(n.body?' — '+n.body:'');toast.hidden=false;window.clearTimeout(toast._hideTimer);toast._hideTimer=window.setTimeout(()=>{toast.hidden=true},7000)}});
  }catch(err){console.error('Falha ao ativar notificações push:',err);pushStatus(err.message||'Não foi possível ativar as notificações neste aparelho.',true)}
  finally{if(button)button.disabled=false}
 }
