@@ -1284,7 +1284,48 @@ const installButton=document.getElementById('install-app');
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPromptEvent=event;if(installButton)installButton.hidden=false});
 if(installButton)installButton.addEventListener('click',async()=>{if(!installPromptEvent){alert('Para instalar, abra o menu do navegador e escolha “Instalar página” ou “Adicionar à tela inicial”, se essa opção estiver disponível.');return}installPromptEvent.prompt();await installPromptEvent.userChoice;installPromptEvent=null;installButton.hidden=true});
 window.addEventListener('appinstalled',()=>{if(installButton)installButton.hidden=true});
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Modo offline indisponível',err)));
+/* Atualização automática do PWA com aviso visível ao cidadão */
+(function(){
+ if(!('serviceWorker' in navigator)||!location.protocol.startsWith('http'))return;
+ let reloading=false;
+ function showUpdateNotice(){
+  let notice=document.getElementById('eco-update-notice');
+  if(!notice){
+   notice=document.createElement('div');
+   notice.id='eco-update-notice';
+   notice.setAttribute('role','status');
+   notice.setAttribute('aria-live','polite');
+   notice.style.cssText='position:fixed;z-index:99999;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,430px);padding:14px 16px;border-radius:16px;background:#073f35;color:#fff;box-shadow:0 12px 36px #001d1940;font:600 13px/1.45 system-ui,sans-serif;text-align:left;display:flex;align-items:center;gap:11px';
+   notice.innerHTML='<span aria-hidden="true" style="font-size:22px">🌱</span><span><strong style="display:block;font-size:14px">Atualizando o EcoCidade</strong><span style="font-weight:400;color:#d8eee4">Uma nova versão está sendo instalada. Aguarde um instante.</span></span>';
+   document.body.appendChild(notice);
+  }
+  notice.hidden=false;
+ }
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(reloading)return;
+  reloading=true;
+  showUpdateNotice();
+  window.location.reload();
+ });
+ window.addEventListener('load',async()=>{
+  try{
+   const registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
+   await registration.update();
+   registration.addEventListener('updatefound',()=>{
+    const worker=registration.installing;
+    if(!worker)return;
+    worker.addEventListener('statechange',()=>{
+     if(worker.state==='installed'&&navigator.serviceWorker.controller)showUpdateNotice();
+    });
+   });
+  }catch(err){console.warn('Verificação de atualização indisponível',err)}
+ });
+ document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&navigator.serviceWorker.controller){
+   navigator.serviceWorker.getRegistration('./').then(reg=>reg&&reg.update()).catch(()=>{});
+  }
+ });
+})();
 
 try{const sourceLogo=document.querySelector('.sidebar .brand-mark');const mobileLogo=document.getElementById('mobile-brand-logo');if(sourceLogo&&mobileLogo){const clone=sourceLogo.cloneNode(true);clone.classList.add('mobile-logo-mark');clone.removeAttribute('aria-label');clone.removeAttribute('role');mobileLogo.replaceChildren(clone)}initMap('mini-map');render();loadCloudReports();loadAvailableMunicipalities();startCommunityActionsListener();renderInterests();if(profile.name)document.querySelector('.avatar').textContent=profile.name.charAt(0).toUpperCase()}catch(e){console.warn('Mapa indisponível',e)}
 </script>
