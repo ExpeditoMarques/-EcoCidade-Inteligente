@@ -470,7 +470,7 @@
     <div class="field full"><label>Localização no mapa (opcional)</label><div style="display:flex;gap:9px;flex-wrap:wrap"><button class="secondary" type="button" id="get-location">📍 Usar minha localização</button><button class="secondary" type="button" id="clear-location">Limpar localização</button></div><input id="coordinates" readonly placeholder="Nenhuma localização selecionada"><input type="hidden" id="latitude"><input type="hidden" id="longitude"></div>
     <div class="field full"><label for="photo">Foto (opcional)</label><input type="file" id="photo" accept="image/*"><small class="muted">A foto escolhida fica salva localmente no navegador; prefira imagens pequenas.</small><img id="photo-preview" alt="Prévia da foto" style="display:none;max-width:220px;max-height:160px;border-radius:12px"></div>
     <div class="field full" style="display:flex;flex-direction:row;gap:9px;flex-wrap:wrap"><button class="primary" type="submit">Salvar relato ✓</button><button class="secondary" type="reset">Limpar formulário</button></div>
-    <p class="muted field full" id="form-message" aria-live="polite"></p>
+    <p class="muted field full" id="form-message" aria-live="assertive" tabindex="-1"></p>
   </form></section>
 </section>
 <section class="view" id="view-ocorrencias">
@@ -1018,8 +1018,9 @@ document.getElementById('report-form').addEventListener('submit',async e=>{
   reports=[immediateReport,...reports.filter(r=>r.id!==savedOccurrence.id)];
   render();renderMap();renderMyReports();
   e.target.reset();populateOccurrenceLocalities();localityOtherWrap.hidden=true;clearLoc();document.getElementById('photo-preview').style.display='none';
-  message.style.cssText='display:block;padding:16px;border-radius:12px;background:#eaf7ee;color:#14532d;border:1px solid #a7d8b5;font-weight:600';
-  message.textContent='✓ Ocorrência enviada com sucesso! Seu relato foi registrado no EcoCidade Inteligente e já pode ser acompanhado na área “Ocorrências”. Protocolo: '+savedOccurrence.id+'.'+(file?' A foto não foi salva porque o armazenamento de imagens ainda não está configurado.':'');
+  message.style.cssText='display:block;padding:20px;border-radius:16px;background:#e7f8ec;color:#14532d;border:2px solid #55b879;font-size:15px;line-height:1.6;font-weight:750;box-shadow:0 8px 24px #14532d18';
+  message.textContent='✓ SUA OCORRÊNCIA FOI ENVIADA COM SUCESSO! Não envie novamente. Seu relato foi salvo e pode ser acompanhado na área “Ocorrências”. Protocolo: '+savedOccurrence.id+'.'+(file?' A foto não foi salva porque o armazenamento de imagens ainda não está configurado.':'');
+  message.focus({preventScroll:true});message.scrollIntoView({behavior:'smooth',block:'center'});
   // Uma falha ao atualizar a lista não desfaz o envio já confirmado pelo Firestore.
   try{await loadCloudReports()}catch(refreshError){console.warn('A ocorrência foi salva; a lista será atualizada no próximo carregamento.',refreshError)}
  }catch(err){console.error('Falha ao salvar ocorrência no Firebase:',err);const code=err&&err.code?err.code:'erro-desconhecido';let help='Erro ('+code+'). ';if(code==='permission-denied')help+='O Firestore bloqueou o envio por segurança. Confirme se as regras atualizadas foram publicadas no Firebase Console e se o documento perfis/'+authUser.uid+' contém o municipioId correspondente ao município escolhido e existente na coleção municipios.';else if(code==='unauthenticated')help+='Sua sessão expirou. Entre novamente em Meu perfil.';else if(code==='auth/operation-not-allowed')help+='Ative o método E-mail/senha em Firebase > Authentication > Sign-in method.';else if(code==='unavailable'||code==='deadline-exceeded')help+='Falha de conexão com o Firebase. Verifique a internet e tente novamente.';else help+=(err&&err.message?err.message:'Verifique o login e as regras do Firestore.');message.style.cssText='display:block;padding:14px 16px;border-radius:12px;background:#fff3f0;color:#8a2d20;border:1px solid #efc0b8';message.textContent=help}
