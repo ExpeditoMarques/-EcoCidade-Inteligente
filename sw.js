@@ -1,5 +1,5 @@
-const CACHE_NAME = "ecocidade-shell-v14";
-const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./ecocidade-v12.css?v=1"];
+const CACHE_NAME = "ecocidade-shell-v15";
+const APP_SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./experience-pages.css", "./redesign-ocorrencias.css?v=5", "./ecocidade-v12.css?v=1"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
