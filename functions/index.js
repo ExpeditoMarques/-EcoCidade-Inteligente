@@ -29,20 +29,11 @@ exports.sendOccurrencePush = onDocumentCreated(
       const chunk = docs.slice(i, i + 500);
       const response = await getMessaging().sendEachForMulticast({
         tokens: chunk.map((doc) => doc.data().token),
-        notification: { title, body },
-        webpush: {
-          headers: { Urgency: "high" },
-          notification: {
-            title,
-            body,
-            icon: "https://expeditomarques.github.io/-EcoCidade-Inteligente/icon.svg",
-            badge: "https://expeditomarques.github.io/-EcoCidade-Inteligente/icon.svg",
-            tag: "ecocidade-" + (notification.ocorrenciaId || event.params.notificationId),
-            renotify: true,
-          },
-          fcmOptions: { link },
-        },
+        webpush: { headers: { Urgency: "high" }, fcmOptions: { link } },
+        // Data-only payload: the custom service worker displays exactly one notification.
         data: {
+          title: String(title),
+          body: String(body),
           notificationId: event.params.notificationId,
           occurrenceId: String(notification.ocorrenciaId || ""),
           status: String(notification.status),
