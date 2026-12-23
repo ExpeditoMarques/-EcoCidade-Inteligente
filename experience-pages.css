@@ -110,3 +110,22 @@
 #municipality-onboarding-city{width:100%;min-height:46px;padding:12px;border:1px solid #d8e7df;border-radius:12px;background:#fbfdfb;color:#123d35;font:inherit}
 @media(max-width:900px){.citizen-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.citizen-hub-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.citizen-welcome{align-items:flex-start;flex-direction:column;padding:16px}.citizen-welcome h2{font-size:19px}.citizen-hub-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.citizen-hub-card{min-height:130px;padding:12px}.citizen-hub-card b{font-size:11px}.citizen-hub-card small{font-size:10px}.citizen-hub-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Correção: imagens de perfil ocultas não podem renderizar o texto alternativo. */
+#view-perfil .profile-photo-display[hidden],
+#view-perfil .profile-photo-placeholder[hidden]{
+ display:none!important;
+}
+#view-perfil .profile-photo-wrap{
+ width:104px;height:104px;flex:0 0 104px;overflow:hidden;border-radius:50%;
+}
+#view-perfil .profile-photo-display:not([hidden]){
+ display:block;width:100%;height:100%;max-width:100%;max-height:100%;
+ object-fit:cover;border-radius:50%;
+}
+#view-perfil .profile-photo-placeholder:not([hidden]){
+ display:grid;width:100%;height:100%;place-items:center;border-radius:50%;
+}
+@media(max-width:900px){
+ #view-perfil .profile-photo-wrap{width:78px;height:78px;flex-basis:78px}
+}
