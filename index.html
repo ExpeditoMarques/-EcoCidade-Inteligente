@@ -494,18 +494,19 @@
   <div id="public-content-inicio" aria-live="polite"></div>
   <div class="hero"><div class="hero-copy"><div class="eyebrow">🌎 Nosso futuro começa agora</div><h1>Juntos por uma cidade mais verde e sustentável!</h1><p>Registre problemas ambientais e acompanhe o andamento das ocorrências da sua comunidade.</p><button class="primary" data-go="registrar">＋ Registrar ocorrência <span>→</span></button></div></div>
   <div class="stats">
-    <article class="stat"><div class="stat-top">Total de ocorrências <span class="stat-icon">🌿</span></div><div class="stat-num" id="stat-total">0</div><div class="stat-foot">Relatos neste dispositivo</div></article>
-    <article class="stat"><div class="stat-top">Resolvidas <span class="stat-icon" style="background:#e4f1ff">✓</span></div><div class="stat-num" id="stat-resolved">0</div><div class="stat-foot">Marcadas como resolvidas</div></article>
-    <article class="stat"><div class="stat-top">Em andamento <span class="stat-icon" style="background:#fff1d7">◷</span></div><div class="stat-num" id="stat-progress">0</div><div class="stat-foot">Relatos em acompanhamento</div></article>
-    <article class="stat"><div class="stat-top">Pendentes <span class="stat-icon" style="background:#ffebeb">!</span></div><div class="stat-num" id="stat-pending">0</div><div class="stat-foot">Aguardando acompanhamento</div></article>
+    <article class="stat"><div class="stat-top">Ocorrências <span class="stat-icon">▤</span></div><div class="stat-num" id="stat-total">0</div><div class="stat-foot">Total de registros da cidade</div></article>
+    <article class="stat"><div class="stat-top">Em análise <span class="stat-icon" style="background:#e4f1ff">◷</span></div><div class="stat-num" id="stat-pending">0</div><div class="stat-foot">Aguardando avaliação</div></article>
+    <article class="stat"><div class="stat-top">Em andamento <span class="stat-icon" style="background:#fff1d7">⟳</span></div><div class="stat-num" id="stat-progress">0</div><div class="stat-foot">Em acompanhamento</div></article>
+    <article class="stat"><div class="stat-top">Resolvidas <span class="stat-icon" style="background:#e1f6e9">✓</span></div><div class="stat-num" id="stat-resolved">0</div><div class="stat-foot">Com solução registrada</div></article>
   </div>
   <section class="daily-tip-card" aria-label="Dica ambiental do dia"><div class="tip-plant" aria-hidden="true">🌱</div><div class="tip-copy"><span>💡 DICA AMBIENTAL</span><h2>Pequenas atitudes fazem a diferença</h2><p>Reduza o uso de plástico, separe os resíduos e economize água sempre que puder.</p><button type="button" data-go="guia">Ver dicas sustentáveis <span aria-hidden="true">→</span></button></div></section>
   <div class="columns">
     <section class="panel"><div class="panel-head"><div><h2>Mapa ambiental</h2><span class="muted">Relatos com localização salva</span></div><button class="secondary" data-go="mapa">Ver mapa ↗</button></div><div class="mapmock"><div id="mini-map"></div></div><div class="legend"><span><i class="legend-dot" style="background:#df9a27"></i>Pendente</span><span><i class="legend-dot" style="background:#1685e8"></i>Em andamento</span><span><i class="legend-dot" style="background:#087f5b"></i>Resolvida</span></div></section>
     <section class="panel"><div class="panel-head"><div><h2>Últimas ocorrências</h2><span class="muted" id="recent-subtitle">Relatos recentes de todos os municípios</span></div><button class="secondary" data-go="ocorrencias">Ver todas →</button></div><div class="issue-list" id="recent-list"><div class="empty">Ainda não há relatos. Seja a primeira pessoa a registrar uma ocorrência.</div></div></section>
     <section class="panel quick-panel"><div class="panel-head"><div><h2>Acesse rapidamente</h2><span class="muted">O que você quer fazer hoje?</span></div></div><div class="quick-grid">
-      <button class="quick quick-register" data-go="registrar"><span class="quick-icon">⚠️</span><span><b>Denunciar ocorrência</b><small>Ajude a cuidar da cidade</small></span></button>
-      <button class="quick quick-guide" data-go="guia"><span class="quick-icon">🍃</span><span><b>Guia ambiental</b><small>Dicas para o dia a dia</small></span></button>
+      <button class="quick quick-register" data-go="registrar"><span class="quick-icon">📣</span><span><b>Registrar denúncia</b><small>Ajude a cuidar da cidade</small></span></button>
+      <button class="quick quick-map" data-go="mapa"><span class="quick-icon">📍</span><span><b>Ver mapa</b><small>Localize os pontos ambientais</small></span></button>
+      <button class="quick quick-guide" data-go="guia"><span class="quick-icon">🌿</span><span><b>Guia sustentável</b><small>Dicas para o dia a dia</small></span></button>
     </div><p class="quick-quote">“Juntos por uma cidade melhor!” 🌱</p></section>
   </div>
   <div class="section-title"><div><h2>Inspire-se para cuidar do planeta</h2><p>Natureza, reciclagem e energia limpa.</p></div></div>
