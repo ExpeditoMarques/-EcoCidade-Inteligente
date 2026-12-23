@@ -487,26 +487,25 @@
 <button class="mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-label="Abrir menu de navegação" aria-controls="mobile-navigation" aria-expanded="false"><span aria-hidden="true">☰</span></button>
 <div class="mobile-menu-backdrop" id="mobile-menu-backdrop" hidden></div>
 <div class="main">
-<header class="topbar"><div class="mobile-brand" aria-label="EcoCidade Inteligente"><div id="mobile-brand-logo"></div><div><strong>EcoCidade <span class="brand-intel">Inteligente</span></strong><small>Tecnologia que cuida do planeta</small></div></div><div class="crumb">EcoCidade / <b id="crumb-title">Início</b></div><div class="top-actions"><input class="search" id="search-all" placeholder="⌕  Buscar no sistema..." aria-label="Buscar"><button class="install-app" id="install-app" type="button">＋ Instalar app</button><button class="secondary" id="notifications-button" type="button" aria-label="Ativar notificações">🔔 Avisos</button><div class="status"><span class="dot"></span> Comunidade sustentável</div><div class="avatar">E</div></div></header>
+<header class="topbar"><div class="mobile-brand" aria-label="EcoCidade Inteligente"><div id="mobile-brand-logo"></div><div><strong>EcoCidade <span class="brand-intel">Inteligente</span></strong><small>Tecnologia que cuida do planeta</small></div></div><div class="crumb">EcoCidade / <b id="crumb-title">Início</b></div><div class="top-actions"><input class="search" id="search-all" placeholder="⌕  Buscar no sistema..." aria-label="Buscar"><button class="install-app" id="install-app" type="button">＋ Instalar app</button><button class="secondary" id="notifications-button" type="button" aria-label="Ativar notificações">🔔 Avisos</button><div class="status"><span class="dot"></span> Comunidade sustentável</div><div class="avatar" id="header-profile"><span class="header-avatar-initial">E</span><span class="header-greeting">Olá, Morador!</span></div></div></header>
 <main class="content">
 
 <section class="view active" id="view-inicio">
   <div id="public-content-inicio" aria-live="polite"></div>
   <div class="hero"><div class="hero-copy"><div class="eyebrow">🌎 Nosso futuro começa agora</div><h1>Juntos por uma cidade mais verde e sustentável!</h1><p>Registre problemas ambientais e acompanhe o andamento das ocorrências da sua comunidade.</p><button class="primary" data-go="registrar">＋ Registrar ocorrência <span>→</span></button></div></div>
   <div class="stats">
-    <article class="stat"><div class="stat-top">Ocorrências <span class="stat-icon">▤</span></div><div class="stat-num" id="stat-total">0</div><div class="stat-foot">Total de registros da cidade</div></article>
-    <article class="stat"><div class="stat-top">Em análise <span class="stat-icon" style="background:#e4f1ff">◷</span></div><div class="stat-num" id="stat-pending">0</div><div class="stat-foot">Aguardando avaliação</div></article>
-    <article class="stat"><div class="stat-top">Em andamento <span class="stat-icon" style="background:#fff1d7">⟳</span></div><div class="stat-num" id="stat-progress">0</div><div class="stat-foot">Em acompanhamento</div></article>
-    <article class="stat"><div class="stat-top">Resolvidas <span class="stat-icon" style="background:#e1f6e9">✓</span></div><div class="stat-num" id="stat-resolved">0</div><div class="stat-foot">Com solução registrada</div></article>
+    <article class="stat"><div class="stat-top">Total de ocorrências <span class="stat-icon">🌿</span></div><div class="stat-num" id="stat-total">0</div><div class="stat-foot">Relatos neste dispositivo</div></article>
+    <article class="stat"><div class="stat-top">Resolvidas <span class="stat-icon" style="background:#e4f1ff">✓</span></div><div class="stat-num" id="stat-resolved">0</div><div class="stat-foot">Marcadas como resolvidas</div></article>
+    <article class="stat"><div class="stat-top">Em andamento <span class="stat-icon" style="background:#fff1d7">◷</span></div><div class="stat-num" id="stat-progress">0</div><div class="stat-foot">Relatos em acompanhamento</div></article>
+    <article class="stat"><div class="stat-top">Pendentes <span class="stat-icon" style="background:#ffebeb">!</span></div><div class="stat-num" id="stat-pending">0</div><div class="stat-foot">Aguardando acompanhamento</div></article>
   </div>
   <section class="daily-tip-card" aria-label="Dica ambiental do dia"><div class="tip-plant" aria-hidden="true">🌱</div><div class="tip-copy"><span>💡 DICA AMBIENTAL</span><h2>Pequenas atitudes fazem a diferença</h2><p>Reduza o uso de plástico, separe os resíduos e economize água sempre que puder.</p><button type="button" data-go="guia">Ver dicas sustentáveis <span aria-hidden="true">→</span></button></div></section>
   <div class="columns">
     <section class="panel"><div class="panel-head"><div><h2>Mapa ambiental</h2><span class="muted">Relatos com localização salva</span></div><button class="secondary" data-go="mapa">Ver mapa ↗</button></div><div class="mapmock"><div id="mini-map"></div></div><div class="legend"><span><i class="legend-dot" style="background:#df9a27"></i>Pendente</span><span><i class="legend-dot" style="background:#1685e8"></i>Em andamento</span><span><i class="legend-dot" style="background:#087f5b"></i>Resolvida</span></div></section>
     <section class="panel"><div class="panel-head"><div><h2>Últimas ocorrências</h2><span class="muted" id="recent-subtitle">Relatos recentes de todos os municípios</span></div><button class="secondary" data-go="ocorrencias">Ver todas →</button></div><div class="issue-list" id="recent-list"><div class="empty">Ainda não há relatos. Seja a primeira pessoa a registrar uma ocorrência.</div></div></section>
     <section class="panel quick-panel"><div class="panel-head"><div><h2>Acesse rapidamente</h2><span class="muted">O que você quer fazer hoje?</span></div></div><div class="quick-grid">
-      <button class="quick quick-register" data-go="registrar"><span class="quick-icon">📣</span><span><b>Registrar denúncia</b><small>Ajude a cuidar da cidade</small></span></button>
-      <button class="quick quick-map" data-go="mapa"><span class="quick-icon">📍</span><span><b>Ver mapa</b><small>Localize os pontos ambientais</small></span></button>
-      <button class="quick quick-guide" data-go="guia"><span class="quick-icon">🌿</span><span><b>Guia sustentável</b><small>Dicas para o dia a dia</small></span></button>
+      <button class="quick quick-register" data-go="registrar"><span class="quick-icon">⚠️</span><span><b>Denunciar ocorrência</b><small>Ajude a cuidar da cidade</small></span></button>
+      <button class="quick quick-guide" data-go="guia"><span class="quick-icon">🍃</span><span><b>Guia ambiental</b><small>Dicas para o dia a dia</small></span></button>
     </div><p class="quick-quote">“Juntos por uma cidade melhor!” 🌱</p></section>
   </div>
   <div class="section-title"><div><h2>Inspire-se para cuidar do planeta</h2><p>Natureza, reciclagem e energia limpa.</p></div></div>
@@ -721,8 +720,16 @@ let firebaseApp=null, firebaseAuth=null, firestoreDb=null, firebaseStorage=null,
 const authForm=document.getElementById('auth-form'),authMessage=document.getElementById('auth-message');
 const authSubmit=document.getElementById('auth-submit'),authSignout=document.getElementById('auth-signout');
 function authStatus(message,isError=false){if(authMessage){authMessage.textContent=message;authMessage.style.color=isError?'#b42318':''}}
+function updateHeaderProfile(){
+ const el=document.getElementById('header-profile');if(!el)return;
+ const name=String(profile?.name||'').trim();
+ const greeting=el.querySelector('.header-greeting');if(greeting)greeting.textContent='Olá, '+(name||'Morador')+'!';
+ const initial=el.querySelector('.header-avatar-initial');if(initial)initial.textContent=(name||'E').charAt(0).toLocaleUpperCase('pt-BR');
+ if(profilePhotoURL){el.classList.add('has-photo');el.style.setProperty('--profile-photo','url("'+String(profilePhotoURL).replace(/["\\]/g,'')+'")');}
+ else{el.classList.remove('has-photo');el.style.removeProperty('--profile-photo');}
+}
 function updateAuthUI(user,admin=false){
- authUser=user||null;isAdmin=!!admin;
+ authUser=user||null;isAdmin=!!admin;updateHeaderProfile();
  // Os controles de autenticação/admin não existem na interface pública atual.
  // Atualize-os somente quando estiverem presentes para evitar interromper as demais telas.
  if(authSubmit){authSubmit.textContent=authUser?(isAdmin?'Administrador conectado':'Conta conectada — sem acesso administrativo'):'Entrar como administrador';authSubmit.disabled=!!authUser;}
@@ -786,7 +793,7 @@ document.getElementById('profile-auth-form')?.addEventListener('submit',async e=
 document.getElementById('visitor-login')?.addEventListener('click',async()=>{if(!firebaseAuth)return;const email=document.getElementById('visitor-email').value.trim(),password=document.getElementById('visitor-password').value;if(!email||!password){visitorAuthMessage.textContent='Preencha e-mail e senha para entrar.';return}try{const c=await firebaseAuth.signInWithEmailAndPassword(email,password);await c.user.reload();if(!c.user.emailVerified){await c.user.sendEmailVerification();await firebaseAuth.signOut();visitorAuthMessage.textContent='Confirme seu e-mail pelo link enviado antes de entrar.';return}await loadRemoteProfile(c.user);updateVisitorAuthUI(c.user);visitorAuthMessage.textContent='Login realizado. Agora você pode enviar relatos vinculados à sua conta.'}catch(err){visitorAuthMessage.textContent=authErrorMessage(err)}});
 document.getElementById('visitor-logout')?.addEventListener('click',async()=>{if(firebaseAuth){await firebaseAuth.signOut();visitorAuthMessage.textContent='Você saiu da conta.';updateVisitorAuthUI(null)}});
 document.getElementById('visitor-reset')?.addEventListener('click',async()=>{if(!firebaseAuth)return;const email=document.getElementById('visitor-email').value.trim();if(!email){visitorAuthMessage.textContent='Digite seu e-mail primeiro.';return}try{await firebaseAuth.sendPasswordResetEmail(email);visitorAuthMessage.textContent='Se houver uma conta para esse endereço, você receberá um e-mail para redefinir a senha.'}catch(err){visitorAuthMessage.textContent=authErrorMessage(err)}});
-async function loadRemoteProfile(user){if(!firestoreDb||!user)return;try{const snap=await firestoreDb.collection('perfis').doc(user.uid).get();if(snap.exists){const d=snap.data();profile={...profile,name:d.nome||'',city:d.cidade||'',cityId:d.municipioId||profile.cityId||''};renderPublicContents();profilePhotoURL=d.fotoURL||'';document.getElementById('profile-name').value=profile.name;document.getElementById('profile-city').value=profile.city;const headerAvatar=document.querySelector('.avatar');if(headerAvatar)headerAvatar.textContent=(profile.name||'E').charAt(0).toUpperCase();renderProfileCard()}renderMyReports()}catch(err){console.warn('Não foi possível carregar perfil remoto',err)}}
+async function loadRemoteProfile(user){if(!firestoreDb||!user)return;try{const snap=await firestoreDb.collection('perfis').doc(user.uid).get();if(snap.exists){const d=snap.data();profile={...profile,name:d.nome||'',city:d.cidade||'',cityId:d.municipioId||profile.cityId||''};renderPublicContents();profilePhotoURL=d.fotoURL||'';updateHeaderProfile();document.getElementById('profile-name').value=profile.name;document.getElementById('profile-city').value=profile.city;const headerAvatar=document.querySelector('.avatar');if(headerAvatar)headerAvatar.textContent=(profile.name||'E').charAt(0).toUpperCase();renderProfileCard()}renderMyReports()}catch(err){console.warn('Não foi possível carregar perfil remoto',err)}}
 
 
 initFirebase();
@@ -1333,7 +1340,7 @@ function renderProfileCard(){
  const points=loadEcoPoints(),pointEl=document.getElementById('profile-points-count');if(pointEl)pointEl.textContent=String(Number(points.points)||0);
  const badgeCount=document.getElementById('profile-badges-count');if(badgeCount)badgeCount.textContent=String(Array.isArray(points.badges)?points.badges.length:0);
 }
-function fillProfile(){document.getElementById('profile-name').value=profile.name||'';document.getElementById('profile-city').value=profile.city||'';renderProfileCard()}
+function fillProfile(){updateHeaderProfile();document.getElementById('profile-name').value=profile.name||'';document.getElementById('profile-city').value=profile.city||'';renderProfileCard()}
 document.getElementById('profile-photo-input')?.addEventListener('change',e=>{
  const file=e.target.files?.[0],msg=document.getElementById('profile-photo-message');if(!file)return;
  if(!/^image\/(jpeg|png|webp)$/i.test(file.type)||file.size>2*1024*1024){if(msg)msg.textContent='Escolha JPG, PNG ou WebP com até 2 MB.';e.target.value='';return}
@@ -1348,11 +1355,11 @@ document.getElementById('profile-photo-upload')?.addEventListener('click',async(
   const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
   const ref=firebaseStorage.ref().child('profile-photos/'+authUser.uid+'/avatar-'+Date.now()+'.'+ext);
   await ref.put(file,{contentType:file.type});profilePhotoURL=await ref.getDownloadURL();
-  await syncRemoteProfile(authUser);renderProfileCard();if(msg)msg.textContent='Foto de perfil atualizada com sucesso.';
+  await syncRemoteProfile(authUser);updateHeaderProfile();renderProfileCard();if(msg)msg.textContent='Foto de perfil atualizada com sucesso.';
  }catch(err){console.error('Falha ao enviar foto de perfil:',err);if(msg)msg.textContent='Não foi possível enviar a foto. Verifique sua conexão e as regras do armazenamento.'}
  finally{btn.disabled=false}
 });
-document.getElementById('profile-form').addEventListener('submit',async e=>{e.preventDefault();const msg=document.getElementById('profile-message');const name=document.getElementById('profile-name').value.trim(),city=document.getElementById('profile-city').value.trim();if(!name||!city){msg.textContent='Preencha seu nome e cidade/comunidade.';return}profile={...profile,name,city};try{localStorage.setItem(PROFILE,JSON.stringify(profile));const modal=document.getElementById('municipality-onboarding');if(modal)modal.hidden=true;const avatar=document.querySelector('.avatar');if(avatar)avatar.textContent=(name||'E').charAt(0).toUpperCase();if(authUser&&authUser.emailVerified&&firestoreDb){await syncRemoteProfile(authUser);await loadCloudReports();msg.textContent='Perfil salvo na sua conta e sincronizado.'}else{msg.textContent='Salvo neste navegador. Para sincronizar entre dispositivos, entre na sua conta e confirme o e-mail.'}renderProfileCard()}catch(err){console.error(err);msg.textContent=err.message||'Não foi possível sincronizar. Confira as regras do Firebase.'}});
+document.getElementById('profile-form').addEventListener('submit',async e=>{e.preventDefault();const msg=document.getElementById('profile-message');const name=document.getElementById('profile-name').value.trim(),city=document.getElementById('profile-city').value.trim();if(!name||!city){msg.textContent='Preencha seu nome e cidade/comunidade.';return}profile={...profile,name,city};updateHeaderProfile();try{localStorage.setItem(PROFILE,JSON.stringify(profile));const modal=document.getElementById('municipality-onboarding');if(modal)modal.hidden=true;const avatar=document.querySelector('.avatar');if(avatar)avatar.textContent=(name||'E').charAt(0).toUpperCase();if(authUser&&authUser.emailVerified&&firestoreDb){await syncRemoteProfile(authUser);await loadCloudReports();msg.textContent='Perfil salvo na sua conta e sincronizado.'}else{msg.textContent='Salvo neste navegador. Para sincronizar entre dispositivos, entre na sua conta e confirme o e-mail.'}renderProfileCard()}catch(err){console.error(err);msg.textContent=err.message||'Não foi possível sincronizar. Confira as regras do Firebase.'}});
 
 // Conteúdo administrativo sincronizado com o Firestore (somente administrador autorizado).
 document.querySelectorAll('[data-admin-jump]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.adminJump)?.scrollIntoView({behavior:'smooth',block:'start'})));
