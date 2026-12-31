@@ -477,6 +477,7 @@
     <button data-view="registrar"><span class="ico">⊕</span>Registrar ocorrência</button>
     <button data-view="ocorrencias"><span class="ico">▤</span>Ocorrências</button>
     <button data-view="guia"><span class="ico">♧</span>Guia sustentável</button>
+    <button data-view="sobre"><span class="ico">ⓘ</span>Sobre o projeto</button>
     <button data-view="acoes"><span class="ico">🤝</span>Ações comunitárias</button>
     <button data-view="conquistas"><span class="ico">🏅</span>Pontos e conquistas</button>
     <button data-view="perfil"><span class="ico">◉</span>Meu perfil</button>
@@ -625,6 +626,22 @@
     <article class="feature"><div class="feature-img" style="background-image:url('https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=700&q=80')"></div><div class="feature-body"><h3>🔥 Prevenção de queimadas</h3><p>Não coloque fogo em lixo ou vegetação. Em situações perigosas, afaste-se e procure as autoridades competentes.</p></div></article>
     <article class="feature"><div class="feature-img" style="background-image:url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=700&q=80')"></div><div class="feature-body"><h3>🚲 Mobilidade sustentável</h3><p>Quando for seguro e viável, caminhe, pedale ou compartilhe deslocamentos para reduzir impactos ambientais.</p></div></article>
   </div>
+</section>
+<section class="view" id="view-sobre">
+  <div class="hero"><div class="hero-copy"><div class="eyebrow">Conheça nossa iniciativa</div><h1>Sobre o EcoCidade Inteligente</h1><p>Tecnologia que cuida do planeta. Uma iniciativa para incentivar a participação cidadã e fortalecer o cuidado com o meio ambiente.</p></div></div>
+  <section class="panel">
+    <div class="eyebrow">O projeto</div><h2 style="font-size:22px;margin:7px 0 12px">O que é o EcoCidade Inteligente?</h2>
+    <p class="muted" style="font-size:14px;line-height:1.8">O EcoCidade Inteligente é um projeto de plataforma comunitária de sustentabilidade que busca aproximar os cidadãos e a gestão pública. A proposta é facilitar o registro e o acompanhamento de ocorrências ambientais, além de compartilhar informações e orientações que ajudam a construir comunidades mais limpas, conscientes e sustentáveis.</p>
+  </section>
+  <div class="section-title"><div><div class="eyebrow">Nossa proposta</div><h2>Como queremos contribuir</h2><p>Recursos pensados para apoiar a participação da comunidade.</p></div></div>
+  <div class="guide-grid">
+    <article class="feature"><div class="feature-body"><div style="font-size:30px">📣</div><h3>Participação cidadã</h3><p>Oferecer um caminho simples para que moradores registrem problemas ambientais e acompanhem as informações disponíveis sobre seus relatos.</p></div></article>
+    <article class="feature"><div class="feature-body"><div style="font-size:30px">🌿</div><h3>Educação ambiental</h3><p>Reunir dicas e conteúdos que incentivem atitudes sustentáveis no dia a dia e o cuidado com os espaços da comunidade.</p></div></article>
+    <article class="feature"><div class="feature-body"><div style="font-size:30px">🤝</div><h3>Comunidade e gestão pública</h3><p>Incentivar a colaboração entre cidadãos e responsáveis municipais na identificação e no acompanhamento de questões ambientais.</p></div></article>
+  </div>
+  <section class="panel" style="margin-top:16px"><div class="eyebrow">Área de atuação inicial</div><h2 style="font-size:19px;margin:7px 0 10px">Matões e Parnarama — Maranhão</h2><p class="muted" style="font-size:13px;line-height:1.7">O projeto foi pensado para apoiar comunidades de Matões e Parnarama, respeitando a separação das informações de cada município e a realidade local.</p></section>
+  <div class="notice" style="margin-top:16px"><strong>Sobre esta versão:</strong> o EcoCidade Inteligente é um projeto em desenvolvimento. As funcionalidades e os conteúdos disponíveis podem evoluir conforme os testes, as validações e as parcerias institucionais.</div>
+  <p class="muted" style="text-align:center;margin:20px 0 0">EcoCidade Inteligente · Tecnologia que cuida do planeta 🌱</p>
 </section>
 <section class="view" id="view-admin">
   <div class="section-title" style="margin-top:0"><div><div class="eyebrow">Gestão da comunidade</div><h2 style="font-size:25px;margin-top:5px">Painel administrativo</h2><p>O novo painel foi integrado nesta área do site.</p></div><a class="secondary" href="./admin.html" target="_blank" rel="noopener" style="text-decoration:none;padding:10px 14px;border-radius:10px">Abrir em nova aba ↗</a></div>
@@ -915,7 +932,7 @@ document.getElementById('change-municipality')?.addEventListener('click',()=>sho
 function load(k,fallback){try{return JSON.parse(localStorage.getItem(k))??fallback}catch{return fallback}}
 function save(){localStorage.setItem(STORE,JSON.stringify(reports))}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-const labels={inicio:'Início',central:'Central do cidadão',mapa:'Mapa ambiental',registrar:'Registrar ocorrência',ocorrencias:'Ocorrências',guia:'Guia sustentável',acoes:'Ações comunitárias',perfil:'Meu perfil',admin:'Administração',conquistas:'Pontos e conquistas'};
+const labels={inicio:'Início',central:'Central do cidadão',mapa:'Mapa ambiental',registrar:'Registrar ocorrência',ocorrencias:'Ocorrências',guia:'Guia sustentável',sobre:'Sobre o projeto',acoes:'Ações comunitárias',perfil:'Meu perfil',admin:'Administração',conquistas:'Pontos e conquistas'};
 const mobileMenu=document.getElementById('mobile-navigation'),mobileMenuToggle=document.getElementById('mobile-menu-toggle'),mobileMenuBackdrop=document.getElementById('mobile-menu-backdrop');
 function closeMobileMenu(){
  if(!mobileMenu||!mobileMenuToggle)return;
