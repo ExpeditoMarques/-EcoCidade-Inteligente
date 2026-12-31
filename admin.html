@@ -171,6 +171,8 @@ body{background:var(--admin-bg);color:var(--admin-ink)}
    <div class="nav-group-label">GESTÃO</div>
    <button data-view="content"><span class="nav-ico">✎</span><span>Conteúdo &amp; Conquistas</span></button>
    <button data-view="users"><span class="nav-ico">♧</span><span>Usuários e Administradores</span></button>
+   <div class="nav-group-label">INSTITUCIONAL</div>
+   <button data-view="about-project"><span class="nav-ico">ⓘ</span><span>Sobre o Projeto</span></button>
   </nav>
   <div class="sidebar-note">🔐 Acesso administrativo restrito<br>Não compartilhe sua senha. As permissões também precisam ser protegidas pelas regras do Firestore.</div>
  </aside>
@@ -239,6 +241,10 @@ body{background:var(--admin-bg);color:var(--admin-ink)}
     <div class="card"><h3>Administradores municipais ativos</h3><div id="assignments-table" class="table-wrap"><div class="empty">Carregando permissões…</div></div></div>
     <div class="card"><div class="toolbar"><input id="user-search" placeholder="Buscar por nome, e-mail ou cidade"></div><div id="users-table" class="table-wrap"><div class="empty">Carregando perfis…</div></div></div>
    </section>
+   <section class="view" id="view-about-project">
+    <div class="section-head"><div><h2>Sobre o EcoCidade Inteligente</h2><p>Conheça a proposta, os objetivos e quem está por trás da iniciativa.</p></div><a class="btn secondary" href="./index.html" target="_blank" rel="noopener">Abrir site público ↗</a></div>
+    <div class="card" style="padding:24px"><span class="badge blue">INICIATIVA EM DESENVOLVIMENTO</span><h3 style="font-size:21px;margin:12px 0 8px">Tecnologia que cuida do planeta 🌱</h3><p class="muted" style="font-size:13px;line-height:1.8">O EcoCidade Inteligente é uma proposta de plataforma comunitária de sustentabilidade que busca aproximar cidadãos e gestão pública. A iniciativa pretende facilitar o registro e o acompanhamento de ocorrências ambientais, compartilhar orientações e valorizar ações locais.</p><h3 style="margin-top:22px">Missão</h3><p class="muted" style="font-size:13px;line-height:1.8">Incentivar o cuidado com o meio ambiente por meio da tecnologia, da informação e da participação cidadã.</p><h3 style="margin-top:18px">Objetivos</h3><ul class="muted" style="font-size:13px;line-height:1.9;padding-left:20px"><li>Facilitar o registro de situações ambientais pela população.</li><li>Ampliar o acesso a orientações e conteúdos de educação ambiental.</li><li>Estimular o diálogo e a colaboração entre comunidade e gestão pública.</li><li>Contribuir para comunidades mais informadas e participativas.</li></ul><h3 style="margin-top:18px">Área de atuação inicial</h3><p class="muted" style="font-size:13px;line-height:1.8">Matões e Parnarama, no Maranhão. A presença dos municípios representa o foco inicial do protótipo e não implica parceria institucional formal.</p><h3 style="margin-top:18px">Criador do projeto</h3><p class="muted" style="font-size:13px;line-height:1.8"><strong>Expedito Marques</strong> — responsável pela idealização e pelo desenvolvimento do EcoCidade Inteligente.</p><div class="notice" style="margin:20px 0 0">O EcoCidade Inteligente é um projeto em desenvolvimento. Os impactos descritos são objetivos esperados, não resultados já comprovados.</div></div>
+   </section>
    <section class="view" id="view-analytics">
     <div class="section-head"><div><h2>Relatórios e indicadores</h2><p>Documentos institucionais com identidade visual EcoCidade, gráficos e análise dos dados autorizados.</p></div></div>
 <div class="card" style="background:linear-gradient(120deg,#063d32,#087b55);color:white;border:0">
@@ -266,7 +272,7 @@ const dateMs=v=>{if(v?.toDate)return v.toDate().getTime();const n=new Date(v||0)
 const dateText=v=>dateMs(v)?new Date(dateMs(v)).toLocaleString('pt-BR'):'—';
 function message(text,error=false){$('global-message').textContent=text;$('global-message').classList.toggle('error',error)}
 function loginMessage(text,error=false){$('login-message').textContent=text;$('login-message').classList.toggle('error',error)}
-function setView(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));const titles={overview:'Central do Dia',fires:'Queimadas INPE',reports:'Ocorrências ambientais',municipalities:'Gestão de municípios',users:'Usuários e administradores',content:'Conteúdo e conquistas',analytics:'Relatórios e indicadores'};$('page-title').textContent=titles[name]||'Painel';if(name==='fires')document.querySelector('#view-fires iframe')?.contentWindow?.postMessage('','*');}
+function setView(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));const titles={overview:'Central do Dia',fires:'Queimadas INPE',reports:'Ocorrências ambientais',municipalities:'Gestão de municípios',users:'Usuários e administradores',content:'Conteúdo e conquistas',analytics:'Relatórios e indicadores','about-project':'Sobre o Projeto'};$('page-title').textContent=titles[name]||'Painel';if(name==='fires')document.querySelector('#view-fires iframe')?.contentWindow?.postMessage('','*');}
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
 document.querySelectorAll('[data-jump]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.jump)));
 
