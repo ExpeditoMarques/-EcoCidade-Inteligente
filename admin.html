@@ -286,7 +286,7 @@ document.querySelectorAll('#mobile-navigation-admin [data-view],#mobile-navigati
 function allowedAdmin(user){return !!user&&user.emailVerified===true&&(user.email||'').toLowerCase()===PRIMARY_ADMIN_EMAIL}
 async function updateAuth(user){currentUser=user||null;isAdmin=allowedAdmin(user);isMunicipalAdmin=false;assignedMunicipalityId=null;
  if(user&&!isAdmin&&user.emailVerified===true&&db){try{const s=await db.collection('adminAssignments').doc(user.uid).get(),x=s.exists?s.data():null;if(x&&x.role==='municipal_admin'&&x.emailLower===(user.email||'').toLowerCase()){isMunicipalAdmin=true;assignedMunicipalityId=x.municipioId}}catch(e){console.warn('Falha ao verificar atribuição municipal',e)}}
- const ok=isAdmin||isMunicipalAdmin;$('login-screen').classList.toggle('hidden',ok);$('app').classList.toggle('hidden',!ok);
+ const ok=isAdmin||isMunicipalAdmin;if(isAdmin)loadCreatorEditor();$('login-screen').classList.toggle('hidden',ok);$('app').classList.toggle('hidden',!ok);
  if(!ok){if(user)loginMessage('Acesso negado. Solicite ao administrador geral uma atribuição municipal.',true);return}
  $('signed-in').textContent=(isAdmin?'Administrador geral':'Administrador municipal')+' · '+user.email;
  document.querySelectorAll(".admin-only").forEach(x=>x.classList.toggle("hidden",!isAdmin));if(isMunicipalAdmin){document.querySelectorAll('[data-view="fires"],[data-view="municipalities"],[data-view="users"]').forEach(x=>x.classList.add('hidden'));$("dashboard-municipality-filter").disabled=true;setView("overview")}else $("dashboard-municipality-filter").disabled=false;
